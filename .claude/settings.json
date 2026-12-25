@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(pio run)",
+      "Bash(pio run -e esp32dev)",
+      "Bash(pio test -e native)",
+      "Bash(pio test -e native *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "ask": [
+      "Bash(pio run -t *)",
+      "Bash(pio run * -t *)",
+      "Bash(git push *)"
+    ]
+  }
+}
