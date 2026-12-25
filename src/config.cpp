@@ -1,11 +1,11 @@
 #include "config.h"
 
-#include <Preferences.h>
+#include <LittleFS.h>
 
 namespace {
 
 struct Field {
-  const char* key;  // NVS limits keys to 15 characters
+  const char* key;
   bool secret;
   const char* fallback;
 };
@@ -15,17 +15,56 @@ constexpr Field kFields[] = {
     {"sip_server", false, ""}, {"sip_port", false, "5060"},
     {"sip_user", false, ""},   {"sip_pass", true, ""},
 };
+constexpr size_t kFieldCount = sizeof(kFields) / sizeof(kFields[0]);
 constexpr size_t kMaxLine = 160;
 
-Preferences prefs;
+// One "key=value" per line. Holds passwords: the web server must never serve it.
+constexpr char kPath[] = "/settings.txt";
+constexpr char kTempPath[] = "/settings.tmp";
+
+String values[kFieldCount];  // Empty means not set
+bool mounted = false;
 String line;
 bool overflow = false;
 
-const Field* findField(const String& key) {
-  for (const Field& field : kFields) {
-    if (key == field.key) return &field;
+// Returns kFieldCount for an unknown key.
+size_t findField(const String& key) {
+  size_t i = 0;
+  while (i < kFieldCount && key != kFields[i].key) ++i;
+  return i;
+}
+
+void load() {
+  File file = LittleFS.open(kPath, "r");
+  if (!file) return;
+  while (file.available()) {
+    const String entry = file.readStringUntil('\n');
+    const int separator = entry.indexOf('=');
+    if (separator < 0) continue;
+    const size_t i = findField(entry.substring(0, separator));
+    if (i < kFieldCount) values[i] = entry.substring(separator + 1);
   }
-  return nullptr;
+  file.close();
+}
+
+// Writes a temporary file and renames it, so a power loss keeps the old settings.
+bool save() {
+  if (!mounted) return false;
+  File file = LittleFS.open(kTempPath, "w");
+  if (!file) return false;
+  bool ok = true;
+  for (size_t i = 0; i < kFieldCount; ++i) {
+    if (values[i].isEmpty()) continue;
+    const String entry = String(kFields[i].key) + '=' + values[i] + '\n';
+    ok = file.print(entry) == entry.length() && ok;
+  }
+  file.close();
+  return ok && LittleFS.rename(kTempPath, kPath);
+}
+
+bool clear() {
+  for (String& value : values) value = "";
+  return save();
 }
 
 void show() {
@@ -40,8 +79,7 @@ void execute(const String& command) {
   if (command == "show") {
     show();
   } else if (command == "clear") {
-    prefs.clear();
-    Serial.println("cleared, type: reboot");
+    Serial.println(clear() ? "cleared, type: reboot" : "error: write failed");
   } else if (command == "reboot") {
     ESP.restart();
   } else if (command.startsWith("set ")) {
@@ -65,20 +103,30 @@ void execute(const String& command) {
 
 namespace config {
 
-void begin() { prefs.begin("ringo", false); }
+void begin() {
+  // Formats the file system on first boot.
+  mounted = LittleFS.begin();
+  if (mounted) {
+    load();
+  } else {
+    Serial.println("[config] file system error, settings unavailable");
+  }
+}
 
 String get(const char* key) {
-  const Field* field = findField(key);
-  return prefs.getString(key, field ? field->fallback : "");
+  const size_t i = findField(key);
+  if (i == kFieldCount) return "";
+  return values[i].isEmpty() ? String(kFields[i].fallback) : values[i];
 }
 
 bool set(const char* key, const String& value) {
-  if (!findField(key)) return false;
-  if (value.isEmpty()) {
-    prefs.remove(key);
-    return true;
-  }
-  return prefs.putString(key, value) == value.length();
+  const size_t i = findField(key);
+  if (i == kFieldCount || value.indexOf('\n') >= 0) return false;
+  const String previous = values[i];
+  values[i] = value;
+  if (save()) return true;
+  values[i] = previous;
+  return false;
 }
 
 void pollSerial() {

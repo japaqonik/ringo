@@ -7,9 +7,9 @@
 
 <p align="center">Ring a phone number, trigger an output.</p>
 
-Ringo is ESP32 firmware that turns an incoming phone call into a pulse on a GPIO pin. The first use is opening a driveway gate: guests call a number, Ringo checks who is calling, presses the gate remote and ends the call. Guests need no app and no smartphone.
+Ringo is ESP8266 firmware that turns an incoming phone call into a pulse on a GPIO pin. The first use is opening a driveway gate: guests call a number, Ringo checks who is calling, presses the gate remote and ends the call. Guests need no app and no smartphone.
 
-> **Status:** early development. The firmware currently only connects to Wi-Fi.
+> **Status:** early development. The firmware currently only contains Wi-Fi connection and settings code, not yet built or tested on the ESP8266 board.
 
 ## How it works
 
@@ -23,14 +23,15 @@ Ringo is ESP32 firmware that turns an incoming phone call into a pulse on a GPIO
 - Allowed numbers with names and optional expiry dates
 - Admin panel at `http://ringo.local`
 - Wi-Fi pairing through the `Ringo-Setup` network
+- Configurable pulse length and output pin
 - Configurable way of ending the call
 - OTA updates
 
 ## Hardware
 
-- Classic ESP32 board, e.g. a WROOM-32 DevKit
-- Relay or optocoupler between GPIO32 and the controlled device
-- 10 kΩ resistor holding GPIO32 at its idle level (to GND for an active-high output)
+- ESP8266 NodeMCU V3 board (ESP-12F, 4 MB flash, CH340)
+- Relay or optocoupler between the output pin (GPIO5, marked D1, by default) and the controlled device
+- 10 kΩ resistor holding the output pin at its idle level (to GND for an active-high output)
 
 Never connect a remote's button contacts directly to a GPIO pin.
 
@@ -44,7 +45,7 @@ pio run -t upload            # flash
 pio device monitor --echo    # serial console
 ```
 
-No credentials live in the source. Everything is set at runtime and stored in the ESP32's flash. Until the pairing portal and admin panel exist, use the serial console:
+No credentials live in the source. Everything is set at runtime and stored in the board's flash. Until the pairing portal and admin panel exist, use the serial console:
 
 ```
 set wifi_ssid My Network

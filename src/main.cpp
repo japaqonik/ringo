@@ -1,11 +1,11 @@
 #include <Arduino.h>
-#include <WiFi.h>
+#include <ESP8266WiFi.h>
 
 #include "config.h"
 
 namespace {
 
-constexpr int kOutputPin = 32;
+constexpr int kOutputPin = 5;  // D1, stays low while the board boots
 constexpr bool kOutputActiveHigh = true;
 
 void setOutput(bool active) {
@@ -18,8 +18,9 @@ void connectWifi() {
     Serial.println("[wifi] not configured, type: help");
     return;
   }
+  WiFi.persistent(false);  // config is the only place that stores credentials
   WiFi.mode(WIFI_STA);
-  WiFi.setHostname("ringo");
+  WiFi.hostname("ringo");
   WiFi.setAutoReconnect(true);
   WiFi.begin(ssid.c_str(), config::get("wifi_pass").c_str());
   Serial.println("[wifi] connecting");

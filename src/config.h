@@ -1,7 +1,7 @@
 #pragma once
 #include <Arduino.h>
 
-// Runtime settings kept in NVS flash. They survive reboots and firmware updates.
+// Runtime settings kept in a LittleFS file. They survive reboots and firmware updates.
 // The serial console, and later the pairing portal and admin panel, all write here.
 namespace config {
 
