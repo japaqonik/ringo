@@ -1,0 +1,74 @@
+#pragma once
+#include <pgmspace.h>
+
+// All text shown to end users. Served as /strings.js and used by both pages.
+const char kStringsPl[] PROGMEM = R"JS(const T={
+loading:'Wczytuję…',
+save:'Zapisz',cancel:'Anuluj',remove:'Usuń',edit:'Edytuj',saved:'Zapisano.',
+noConnection:'Brak odpowiedzi z urządzenia. Sprawdź, czy jesteś w domowej sieci Wi-Fi.',
+
+portalTitle:'Połącz Ringo z Wi-Fi',
+portalIntro:'Wybierz domową sieć 2,4 GHz i podaj jej hasło.',
+network:'Nazwa sieci',wifiPassword:'Hasło Wi-Fi',connect:'Połącz',
+scanning:'Szukam sieci…',scanDone:'Wybierz sieć z listy lub wpisz nazwę.',
+portalDone:'Zapisano. Połącz telefon z domowym Wi-Fi i za minutę otwórz http://ringo.local. Jeśli panel się nie pojawi, hasło mogło być błędne: przytrzymaj przycisk FLASH przez 5 s i spróbuj ponownie.',
+
+setupTitle:'Ustaw hasło administratora',
+setupIntro:'Co najmniej 10 znaków. Nie używaj hasła z innych miejsc: ruch w sieci domowej nie jest szyfrowany. Do czasu ustawienia hasła połączenia niczego nie uruchamiają.',
+loginTitle:'Zaloguj się',password:'Hasło',setPassword:'Ustaw hasło',login:'Zaloguj',logout:'Wyloguj',
+
+tabNumbers:'Numery',tabCalls:'Połączenia',tabSip:'SIP',tabOutput:'Wyjście',tabSystem:'System',
+
+number:'Numer telefonu',name:'Nazwa',expires:'Ważny do (włącznie, opcjonalnie)',
+addNumber:'Dodaj numer',noNumbers:'Lista jest pusta. Dodaj pierwszy numer powyżej.',
+until:'ważny do',expired:'wygasł',removeAsk:'Usunąć ten numer?',
+party:'Tryb impreza',partyIntro:'Przez wybrany czas działa każdy widoczny numer. Restart kończy ten tryb.',
+partyTime:'Czas trwania',partyStart:'Włącz',partyStop:'Wyłącz teraz',partyLeft:'Włączony, pozostało min:',
+hours1:'1 godzina',hours3:'3 godziny',hours6:'6 godzin',hours12:'12 godzin',
+
+noCalls:'Nie było jeszcze połączeń.',callsIntro:'Ostatnie 20 połączeń od uruchomienia urządzenia.',
+hiddenNumber:'Numer ukryty',panel:'Panel',addThis:'Dodaj ten numer',timeUnknown:'czas nieznany',
+results:{triggered:'uruchomiono wyjście',manual:'uruchomiono z panelu',locked:'pominięto, trwa blokada',
+cancelled:'rozłączono przed czasem',unknown:'numer spoza listy',hidden:'odrzucono',
+expired:'numer stracił ważność',output_disabled:'wyjście wyłączone',setup_required:'brak hasła administratora'},
+
+sipServer:'Serwer',sipPort:'Port',sipUser:'Login',sipPass:'Hasło SIP',
+sipPassSet:'Zapisane, wpisz nowe',sipPassEmpty:'Nie ustawiono',saveConnect:'Zapisz i połącz',
+sipStates:{not_configured:'SIP: nie skonfigurowano',offline:'SIP: brak sieci',registering:'SIP: loguję…',
+registered:'SIP: zalogowano',failed:'SIP: błąd'},
+sipErrors:{auth_failed:'zły login lub hasło, kolejna próba za 5 minut',no_response:'serwer nie odpowiada',
+dns_failed:'nie znaleziono serwera'},sipRejected:'serwer odmówił, kod',
+
+deviceName:'Nazwa urządzenia',ringTime:'Minimalny czas dzwonienia (ms)',
+ringHint:'Od 1000 do 15000. Kto rozłączy się wcześniej, niczego nie uruchomi.',
+endMode:'Zakończenie połączenia',
+endModes:{603:'Odrzuć (603)',480:'Niedostępny (480)',486:'Zajęty (486)',answer:'Odbierz i rozłącz (dzwoniący może zapłacić)'},
+pulse:'Długość impulsu (ms)',pulseHint:'Od 200 do 3000.',
+lockout:'Blokada po impulsie (ms)',lockoutHint:'Od 2000 do 3000.',
+pin:'Pin wyjścia',level:'Stan aktywny',levels:{high:'Wysoki (rezystor do GND)',low:'Niski (rezystor do 3,3 V)'},
+pinWarning:'Po zmianie pinu lub stanu aktywnego odłącz zasilanie i przełóż przewód oraz rezystor. Zmiana działa po restarcie.',
+trigger:'Wyzwól teraz',triggerAsk:'Uruchomić wyjście teraz? Sprawdź, czy nikogo nie ma w pobliżu.',triggered:'Wysłano impuls.',
+
+oldPassword:'Obecne hasło',newPassword:'Nowe hasło',changePassword:'Zmień hasło',
+backup:'Kopia numerów',exportNumbers:'Pobierz plik',importNumbers:'Wczytaj plik',
+importDone:'Wczytano numerów:',importFailed:'pominięto:',importBad:'To nie jest plik z numerami.',
+update:'Aktualizacja oprogramowania',updateHint:'Plik firmware.bin. Nie odłączaj zasilania.',
+updateSend:'Wyślij',updating:'Wysyłam…',updated:'Zaktualizowano. Urządzenie uruchamia się ponownie.',
+reboot:'Uruchom ponownie',rebooting:'Urządzenie uruchamia się ponownie.',
+rebootNeeded:'Część zmian zadziała po ponownym uruchomieniu.',
+outputOff:'Wyjście jest wyłączone: nieprawidłowe ustawienia pinu.',
+factory:'Ustawienia fabryczne',factoryHint:'Usuwa wszystko, łącznie z numerami i Wi-Fi.',
+factoryAsk:'Na pewno usunąć wszystkie ustawienia i numery?',
+info:'Urządzenie',address:'Adres IP',signal:'Sygnał Wi-Fi',uptime:'Czas pracy (h)',memory:'Wolna pamięć (B)',build:'Wersja z',
+
+errors:{invalid_json:'Nieprawidłowe dane.',invalid_number:'Nieprawidłowy numer telefonu.',
+invalid_name:'Nazwa jest za długa.',invalid_date:'Nieprawidłowa data.',list_full:'Lista jest pełna (100 numerów).',
+not_found:'Nie znaleziono.',storage_failed:'Nie udało się zapisać w pamięci urządzenia.',
+invalid_setting:'Nieprawidłowa wartość pola',invalid_duration:'Nieprawidłowy czas.',
+weak_password:'Hasło musi mieć od 10 do 100 znaków.',wrong_password:'Złe hasło.',
+too_many_attempts:'Za dużo błędnych prób. Odczekaj minutę.',unauthorized:'Sesja wygasła. Zaloguj się ponownie.',
+already_set:'Hasło jest już ustawione.',locked:'Za szybko. Odczekaj chwilę.',
+output_disabled:'Wyjście jest wyłączone.',update_failed:'Aktualizacja się nie udała. Działa poprzednia wersja.',
+invalid_wifi:'Podaj nazwę sieci i hasło (co najmniej 8 znaków).',pairing_active:'Trwa parowanie Wi-Fi.',
+forbidden:'Otwórz panel pod adresem http://ringo.local lub adresem IP.'},errorOther:'Błąd:'
+};)JS";
