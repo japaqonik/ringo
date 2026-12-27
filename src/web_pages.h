@@ -35,6 +35,9 @@ label>.soft{font-weight:400;font-size:14px;margin:6px 0 0}
 input,select,button{font:inherit;min-height:50px;border-radius:14px;padding:10px 14px;max-width:100%}
 input,select{width:100%;border:1px solid var(--edge);background:var(--field);color:var(--text)}
 input[type=file]{padding:12px}
+/* iOS gives date fields its own width and centered text unless the native look is off. */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0}
+input::-webkit-date-and-time-value{text-align:left;min-height:1.5em}
 .check{display:flex;align-items:center;gap:12px;min-height:44px}.check input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:var(--main)}.check span{margin:0;font-weight:400}
 button{border:0;background:var(--main);color:var(--on);font-weight:650;cursor:pointer}
 form>button,#partyOff>button,#partyOn>button,.wide{width:100%}
