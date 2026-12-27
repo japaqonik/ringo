@@ -37,11 +37,12 @@ A detailed plan in Polish is in `local/PLAN.md`. It is git-ignored, so searches 
 | `output` | GPIO pulse and lockout |
 | `config` | Runtime settings in LittleFS, serial console |
 | `storage` | Allowed numbers as JSON in LittleFS |
+| `lib/devices` | List of devices that stay signed in to the panel |
 | `web` | Admin panel, API, pairing portal, firmware upload |
 | `net` | Wi-Fi, pairing, mDNS, NTP |
 | `button` | FLASH button (5 s pairing, 15 s admin password reset) and status LED |
 
-`access` and `sip_core` stay free of Arduino dependencies and have host tests.
+`access`, `sip_core` and `devices` stay free of Arduino dependencies and have host tests.
 
 ## Rules that must hold
 

@@ -5,7 +5,9 @@
 #include <ESP8266WiFi.h>
 #include <LittleFS.h>
 #include <Updater.h>
+#include <bearssl/bearssl_hash.h>
 #include <bearssl/bearssl_hmac.h>
+#include <devices.h>
 
 #include <functional>
 
@@ -20,6 +22,8 @@
 namespace {
 
 constexpr uint32_t kSessionIdleMs = 30 * 60 * 1000;
+constexpr uint32_t kRememberSeconds = 30UL * 24 * 60 * 60;
+constexpr size_t kMaxRemembered = 5;
 constexpr uint32_t kThrottleMs = 60 * 1000;
 constexpr int kMaxFailures = 5;
 constexpr size_t kMinPassword = 10;
@@ -94,7 +98,9 @@ bool hasPassword() { return !config::get("admin_hash").isEmpty(); }
 
 bool savePassword(const String& password) {
   const String salt = randomHex();
-  return config::set({{"admin_hash", salt + "$" + hashPassword(password, salt)}});
+  // A new password also signs out every remembered device.
+  return config::set(
+      {{"admin_hash", salt + "$" + hashPassword(password, salt)}, {"remembered", ""}});
 }
 
 bool passwordMatches(const String& password) {
@@ -147,13 +153,58 @@ void endSessions() {
   for (Session& session : sessions) session.token = "";
 }
 
+String cookie(const char* name) {
+  const String cookies = "; " + server.header("Cookie") + ";";
+  const String prefix = "; " + String(name) + "=";
+  const int at = cookies.indexOf(prefix);
+  if (at < 0) return "";
+  const int from = at + prefix.length();
+  return cookies.substring(from, cookies.indexOf(';', from));
+}
+
+void setRememberCookie(const String& token, uint32_t seconds) {
+  server.sendHeader("Set-Cookie", "remember=" + token + "; Max-Age=" + String(seconds) +
+                                      "; HttpOnly; SameSite=Strict; Path=/");
+}
+
+// Only this hash is stored, so the settings file cannot be used to sign in.
+std::string tokenHash(const String& token) {
+  br_sha256_context context;
+  uint8_t digest[br_sha256_SIZE];
+  br_sha256_init(&context);
+  br_sha256_update(&context, token.c_str(), token.length());
+  br_sha256_out(&context, digest);
+  return toHex(digest, 16).c_str();
+}
+
+void rememberDevice() {
+  const uint32_t now = net::now();
+  if (now == 0) return;  // The expiry needs a clock
+  const String token = randomHex() + randomHex();
+  const std::string list = devices::add(config::get("remembered").c_str(), tokenHash(token),
+                                        now + kRememberSeconds, now, kMaxRemembered);
+  if (config::set({{"remembered", list.c_str()}})) setRememberCookie(token, kRememberSeconds);
+}
+
+bool forgetDevice() {
+  const String token = cookie("remember");
+  if (token.isEmpty()) return true;
+  const String stored = config::get("remembered");
+  const String list = devices::remove(stored.c_str(), tokenHash(token), net::now()).c_str();
+  if (list != stored && !config::set({{"remembered", list}})) return false;
+  setRememberCookie("", 0);
+  return true;
+}
+
 Session* currentSession() {
-  const String cookies = server.header("Cookie");
-  const int at = cookies.indexOf("session=");
-  if (at < 0) return nullptr;
-  int end = cookies.indexOf(';', at);
-  if (end < 0) end = cookies.length();
-  const String token = cookies.substring(at + 8, end);
+  static Session remembered;
+  const String device = cookie("remember");
+  if (!device.isEmpty() &&
+      devices::contains(config::get("remembered").c_str(), tokenHash(device), net::now())) {
+    return &remembered;
+  }
+  const String token = cookie("session");
+  if (token.isEmpty()) return nullptr;
   for (Session& session : sessions) {
     if (session.token.isEmpty()) continue;
     if (millis() - session.usedAt > kSessionIdleMs) {
@@ -250,11 +301,16 @@ void postLogin() {
   JsonDocument body;
   if (!readBody(body) || !checkPassword(body["password"] | "")) return;
   startSession();
+  if (body["remember"] | false) rememberDevice();
   ok();
 }
 
 void postLogout() {
-  if (Session* session = currentSession()) session->token = "";
+  const String token = cookie("session");
+  for (Session& session : sessions) {
+    if (!token.isEmpty() && sameText(session.token, token)) session.token = "";
+  }
+  if (!forgetDevice()) return fail(500, "storage_failed");
   ok();
 }
 
@@ -584,7 +640,7 @@ void loop() {
 void resetPassword() {
   endSessions();
   failures = 0;
-  Serial.println(config::set({{"admin_hash", ""}}) ? "[web] admin password reset"
+  Serial.println(config::set({{"admin_hash", ""}, {"remembered", ""}}) ? "[web] admin password reset"
                                                    : "[web] admin password reset failed");
 }
 

@@ -25,6 +25,7 @@ constexpr Field kFields[] = {
     {"output_level", Kind::Choice, "high", 0, 0, "high|low"},
     {"timezone", Kind::Text, "CET-1CEST,M3.5.0,M10.5.0/3", 0, 60, ""},
     {"admin_hash", Kind::Internal, "", 0, 120, ""},
+    {"remembered", Kind::Internal, "", 0, 300, ""},  // Devices that stay signed in
 };
 constexpr size_t kFieldCount = sizeof(kFields) / sizeof(kFields[0]);
 constexpr size_t kMaxLine = 160;

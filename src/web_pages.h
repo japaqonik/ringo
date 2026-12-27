@@ -35,6 +35,7 @@ label>.soft{font-weight:400;font-size:14px;margin:6px 0 0}
 input,select,button{font:inherit;min-height:50px;border-radius:14px;padding:10px 14px;max-width:100%}
 input,select{width:100%;border:1px solid var(--edge);background:var(--field);color:var(--text)}
 input[type=file]{padding:12px}
+.check{display:flex;align-items:center;gap:12px;min-height:44px}.check input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:var(--main)}.check span{margin:0;font-weight:400}
 button{border:0;background:var(--main);color:var(--on);font-weight:650;cursor:pointer}
 form>button,#partyOff>button,#partyOn>button,.wide{width:100%}
 button.plain{background:var(--tint);color:var(--main);min-height:44px}
@@ -112,6 +113,7 @@ const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><m
 <form id="auth" class="card" hidden><h2 id="authTitle"></h2><p id="authIntro" class="soft" data-t="setupIntro"></p>
 <label><span data-t="password"></span><input id="authPass" name="password" type="password" maxlength="100" required></label>
 <label id="authAgain"><span data-t="repeatPassword"></span><input id="authPass2" name="password2" type="password" maxlength="100" autocomplete="new-password" required></label>
+<label class="check" id="stay"><input id="remember" type="checkbox"><span data-t="remember"></span></label>
 <button id="authGo"></button></form>
 
 <div id="app" hidden>
@@ -188,12 +190,12 @@ async function api(path,body,quiet){
 }
 function showAuth(){clearInterval(timer);document.body.className='intro';$('app').hidden=$('top').hidden=$('tabs').hidden=true;$('auth').hidden=$('hero').hidden=false;
  $('authTitle').textContent=setup?T.setupTitle:T.loginTitle;$('authGo').textContent=setup?T.setPassword:T.login;
- $('authIntro').hidden=!setup;$('authPass').autocomplete=setup?'new-password':'current-password';$('authPass').minLength=setup?10:0;if(!setup)again.remove()}
+ $('authIntro').hidden=!setup;$('authPass').autocomplete=setup?'new-password':'current-password';$('authPass').minLength=setup?10:0;$('stay').hidden=setup;if(!setup)again.remove()}
 async function start(){const s=await api('state');if(!s)return setTimeout(start,5000);setup=s.setup;s.signed_in?showApp():showAuth()}
 $('auth').onsubmit=async e=>{e.preventDefault();
  if(setup&&$('authPass').value!=$('authPass2').value)return say(T.passwordsDiffer);
- if(await api(setup?'setup':'login',{password:$('authPass').value}))location.reload()};
-$('logout').onclick=async()=>{await api('logout',{});showAuth()};
+ if(await api(setup?'setup':'login',{password:$('authPass').value,remember:$('remember').checked}))location.reload()};
+$('logout').onclick=async()=>{if(await api('logout',{}))showAuth()};
 function showApp(){document.body.className='';$('auth').hidden=$('hero').hidden=true;$('app').hidden=$('top').hidden=$('tabs').hidden=false;tab('numbers');refresh();clearInterval(timer);timer=setInterval(refresh,5000)}
 
 const tabs={numbers:T.tabNumbers,calls:T.tabCalls,sipTab:T.tabSip,output:T.tabOutput,system:T.tabSystem};

@@ -18,7 +18,7 @@ portalLost:'Telefon stracił połączenie z Ringo-Setup. Sprawdź, czy za minut�
 
 setupTitle:'Ustaw hasło administratora',
 setupIntro:'Co najmniej 10 znaków. Nie używaj hasła z innych miejsc: ruch w sieci domowej nie jest szyfrowany. Do czasu ustawienia hasła połączenia niczego nie uruchamiają.',
-loginTitle:'Zaloguj się',password:'Hasło',repeatPassword:'Powtórz hasło',passwordsDiffer:'Hasła nie są takie same.',setPassword:'Ustaw hasło',login:'Zaloguj',logout:'Wyloguj',
+loginTitle:'Zaloguj się',password:'Hasło',remember:'Nie wylogowuj mnie przez 30 dni',repeatPassword:'Powtórz hasło',passwordsDiffer:'Hasła nie są takie same.',setPassword:'Ustaw hasło',login:'Zaloguj',logout:'Wyloguj',
 
 tabNumbers:'Numery',tabCalls:'Połączenia',tabSip:'SIP',tabOutput:'Wyjście',tabSystem:'System',
 
