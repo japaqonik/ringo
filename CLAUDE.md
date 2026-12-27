@@ -24,6 +24,7 @@ A detailed plan in Polish is in `local/PLAN.md`. It is git-ignored, so searches 
 - Build: `pio run`
 - Host tests: `pio test -e native`
 - Flash: `pio run -t upload` (ask first)
+- The panel shows the commit of the build. Commit first, then build the file to install, or it is marked as modified.
 - Calls without a provider: `python3 tools/sip_test_server.py` registers the device and calls it from any number
 - `pio` may be missing from PATH: use `~/.platformio/penv/bin/pio`
 

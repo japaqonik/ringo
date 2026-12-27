@@ -8,6 +8,7 @@
 #include <bearssl/bearssl_hash.h>
 #include <bearssl/bearssl_hmac.h>
 #include <devices.h>
+#include <firmware_version.h>
 
 #include <functional>
 
@@ -341,7 +342,8 @@ void getStatus() {
   doc["rssi"] = WiFi.RSSI();
   doc["uptime_seconds"] = millis() / 1000;
   doc["free_heap"] = ESP.getFreeHeap();
-  doc["build"] = __DATE__ " " __TIME__;
+  doc["version"] = FIRMWARE_COMMIT;
+  doc["version_modified"] = FIRMWARE_MODIFIED;
   reply(200, doc);
 }
 

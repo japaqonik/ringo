@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <firmware_version.h>
 
 #include "button.h"
 #include "calls.h"
@@ -11,7 +12,8 @@
 void setup() {
   // The output pin floats until its number is known; its resistor keeps it idle.
   Serial.begin(115200);
-  Serial.println("\n[ringo] booted");
+  Serial.println("\n[ringo] booted, version " FIRMWARE_COMMIT);
+  if (FIRMWARE_MODIFIED) Serial.println("[ringo] built with uncommitted changes");
   config::begin();
   output::begin();
   storage::begin();

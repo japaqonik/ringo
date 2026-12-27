@@ -161,7 +161,7 @@ const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><m
 <button data-t="changePassword"></button></form>
 <div class="card"><h2 data-t="backup"></h2><p><button id="export" class="plain" data-t="exportNumbers"></button></p>
 <label><span data-t="importNumbers"></span><input id="import" type="file" accept=".json,application/json"></label></div>
-<form id="updForm" class="card"><h2 data-t="update"></h2>
+<form id="updForm" class="card"><h2 data-t="update"></h2><p id="version"></p>
 <label><span class="soft" data-t="updateHint"></span><input id="firmware" type="file" accept=".bin" required></label><button id="updGo" data-t="updateSend"></button></form>
 <form id="facForm" class="card"><h2 data-t="factory"></h2><p class="soft" data-t="factoryHint"></p>
 <label><span data-t="password"></span><input id="facPass" type="password" autocomplete="current-password" required></label><button data-t="factory"></button></form>
@@ -213,9 +213,10 @@ async function refresh(){const s=await api('status',undefined,true);if(!s)return
  $('title').textContent=document.title=s.device_name;
  const e=s.sip_error,x=e.startsWith('rejected_')?T.sipRejected+' '+e.slice(9):T.sipErrors[e]||e;
  $('sip').textContent=T.sipStates[s.sip_state]+(e?': '+x:'');$('sip').className='state '+({failed:'bad',registered:'good'}[s.sip_state]||'');
+ $('version').textContent=T.version+' '+s.version+(s.version_modified?' '+T.versionModified:'');
  $('warn').textContent=s.output_enabled?T.rebootNeeded:T.outputOff;$('warn').hidden=s.output_enabled&&!s.reboot_needed;
  $('partyOn').hidden=!s.party_seconds;$('partyOff').hidden=!!s.party_seconds;$('partyLeft').textContent=T.partyLeft+' '+Math.ceil(s.party_seconds/60);
- $('info').replaceChildren(...[[T.address,s.ip],[T.signal,s.rssi+' dBm'],[T.uptime,(s.uptime_seconds/3600).toFixed(1)],[T.memory,s.free_heap],[T.build,s.build]]
+ $('info').replaceChildren(...[[T.address,s.ip],[T.signal,s.rssi+' dBm'],[T.uptime,(s.uptime_seconds/3600).toFixed(1)],[T.memory,s.free_heap]]
   .map(([k,v])=>{const l=el('li');l.append(el('div',k),el('div',String(v)));return l}));
  if(!$('calls').hidden)calls()}
 
