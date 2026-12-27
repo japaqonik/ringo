@@ -11,13 +11,20 @@ namespace {
 
 constexpr uint32_t kPairingMs = 5 * 60 * 1000;
 constexpr uint32_t kRetryMs = 60 * 1000;
+constexpr uint32_t kJoinMs = 25 * 1000;
+// The first seconds may still report the previous attempt or a passing error.
+constexpr uint32_t kJoinSettleMs = 5 * 1000;
+// Time for the phone to come back after the access point changed its channel.
+constexpr uint32_t kResultMs = 20 * 1000;
 constexpr time_t kOldestTime = 1767225600;  // 2026-01-01: anything earlier is not set yet
 
 DNSServer dns;
 bool active = false;
-bool finishing = false;
 uint32_t pairingFrom = 0;
-uint32_t finishingFrom = 0;
+net::Join join = net::Join::Idle;
+uint32_t joinFrom = 0;  // Start of the attempt, then the moment it succeeded
+String joinSsid;
+String joinPassword;
 bool wasOnline = false;
 uint32_t lastAttempt = 0;
 
@@ -39,12 +46,40 @@ void startStation() {
 
 void stopPairing() {
   active = false;
-  finishing = false;
+  join = net::Join::Idle;
+  joinPassword = "";
   dns.stop();
   WiFi.scanDelete();
   WiFi.softAPdisconnect(true);
   Serial.println("[wifi] pairing ended");
   startStation();
+}
+
+void failJoin(net::Join reason) {
+  join = reason;
+  joinPassword = "";
+  WiFi.disconnect();
+  Serial.println("[wifi] network check failed");
+}
+
+void checkJoin() {
+  const uint32_t elapsed = millis() - joinFrom;
+  const wl_status_t status = WiFi.status();
+  if (status == WL_CONNECTED) {
+    if (!config::set({{"wifi_ssid", joinSsid}, {"wifi_pass", joinPassword}})) {
+      return failJoin(net::Join::StorageFailed);
+    }
+    join = net::Join::Connected;
+    joinFrom = millis();
+    joinPassword = "";
+    Serial.println("[wifi] network check passed, saved");
+  } else if (elapsed > kJoinSettleMs && status == WL_WRONG_PASSWORD) {
+    failJoin(net::Join::WrongPassword);
+  } else if (elapsed > kJoinSettleMs && status == WL_NO_SSID_AVAIL) {
+    failJoin(net::Join::NotFound);
+  } else if (elapsed > kJoinMs) {
+    failJoin(net::Join::Failed);
+  }
 }
 
 }  // namespace
@@ -64,7 +99,7 @@ void begin() {
 void startPairing() {
   if (active) return;
   active = true;
-  finishing = false;
+  join = Join::Idle;
   pairingFrom = millis();
   wasOnline = false;
   MDNS.end();
@@ -80,18 +115,27 @@ void startPairing() {
 
 bool pairing() { return active; }
 
-bool savePairing(const String& ssid, const String& password) {
-  if (!active || ssid.isEmpty()) return false;
-  if (!config::set({{"wifi_ssid", ssid}, {"wifi_pass", password}})) return false;
-  finishing = true;
-  finishingFrom = millis();
-  return true;
+void tryNetwork(const String& ssid, const String& password) {
+  if (!active || join == Join::Connecting || join == Join::Connected) return;
+  joinSsid = ssid;
+  joinPassword = password;
+  join = Join::Connecting;
+  joinFrom = millis();
+  pairingFrom = millis();  // Leave enough time to correct a wrong password
+  WiFi.scanDelete();
+  WiFi.begin(ssid.c_str(), password.c_str());
+  Serial.println("[wifi] checking network");
 }
+
+Join joinState() { return join; }
 
 void loop() {
   if (active) {
     dns.processNextRequest();
-    if ((finishing && millis() - finishingFrom > 3000) || millis() - pairingFrom > kPairingMs) {
+    if (join == Join::Connecting) {
+      checkJoin();
+    } else if (millis() - (join == Join::Connected ? joinFrom : pairingFrom) >
+               (join == Join::Connected ? kResultMs : kPairingMs)) {
       stopPairing();
     }
     return;

@@ -466,7 +466,10 @@ void getNetworks() {
   for (int i = 0; i < found && i < 20; ++i) {
     if (!WiFi.SSID(i).isEmpty()) list.add(WiFi.SSID(i));
   }
-  if (found == WIFI_SCAN_FAILED) WiFi.scanNetworks(true);
+  // A scan would break a connection attempt.
+  const net::Join join = net::joinState();
+  const bool busy = join == net::Join::Connecting || join == net::Join::Connected;
+  if (found == WIFI_SCAN_FAILED && !busy) WiFi.scanNetworks(true);
   reply(200, doc);
 }
 
@@ -481,8 +484,28 @@ void postNetwork() {
       !config::isValid("wifi_pass", password)) {
     return fail(400, "invalid_wifi");
   }
-  if (!net::savePairing(ssid, password)) return fail(500, "storage_failed");
+  net::tryNetwork(ssid, password);
   ok();
+}
+
+void getJoin() {
+  if (!net::pairing()) return fail(403, "forbidden");
+  JsonDocument doc;
+  const char* state = "failed";
+  switch (net::joinState()) {
+    case net::Join::Idle: state = "idle"; break;
+    case net::Join::Connecting: state = "connecting"; break;
+    case net::Join::Connected:
+      state = "connected";
+      doc["ip"] = WiFi.localIP().toString();
+      break;
+    case net::Join::WrongPassword: doc["error"] = "wifi_wrong_password"; break;
+    case net::Join::NotFound: doc["error"] = "wifi_not_found"; break;
+    case net::Join::Failed: doc["error"] = "wifi_failed"; break;
+    case net::Join::StorageFailed: doc["error"] = "storage_failed"; break;
+  }
+  doc["state"] = state;
+  reply(200, doc);
 }
 
 void sendPage(PGM_P page, const char* type) {
@@ -493,6 +516,19 @@ void sendPage(PGM_P page, const char* type) {
 
 void notFound() {
   if (net::pairing()) {
+    // Once paired, pass the phones' internet checks, so their sign-in window can be
+    // closed without questions.
+    if (net::joinState() == net::Join::Connected) {
+      if (server.uri() == "/hotspot-detect.html") {
+        server.send(200, "text/html",
+                    "<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>");
+        return;
+      }
+      if (server.uri() == "/generate_204") {
+        server.send(204, "text/plain", "");
+        return;
+      }
+    }
     // Makes phones open the portal by themselves.
     server.sendHeader("Location", "http://" + WiFi.softAPIP().toString() + "/");
     server.send(302, "text/plain", "");
@@ -517,6 +553,7 @@ void begin() {
 
   server.on("/api/wifi", HTTP_GET, getNetworks);
   server.on("/api/wifi", HTTP_POST, postNetwork);
+  server.on("/api/wifi/status", HTTP_GET, getJoin);
 
   api("/api/state", HTTP_GET, Access::Public, getState);
   api("/api/setup", HTTP_POST, Access::Public, postSetup);

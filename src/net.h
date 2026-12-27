@@ -15,8 +15,13 @@ bool online();
 // missing Wi-Fi name starts it, never a lost network.
 void startPairing();
 bool pairing();
-// Saves the network and leaves pairing shortly after, so the reply can be sent.
-bool savePairing(const String& ssid, const String& password);
+
+enum class Join { Idle, Connecting, Connected, WrongPassword, NotFound, Failed, StorageFailed };
+
+// Tries a network while pairing. It is saved only once the connection works; pairing
+// then ends by itself after a while, so the page can show the result.
+void tryNetwork(const String& ssid, const String& password);
+Join joinState();
 
 // Seconds since 1970, 0 while the clock is not set.
 uint32_t now();

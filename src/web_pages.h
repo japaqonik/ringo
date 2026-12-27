@@ -14,8 +14,9 @@ const char kStyle[] PROGMEM = R"CSS(
 @media(prefers-color-scheme:dark){:root{--bg:#12152b;--card:#1b1f3d;--field:#12152b;--text:#f1f2fb;--soft:#b0b5d0;--line:#2c3157;--edge:#6f77a6;--main:#8e9bff;--tint:#2a3063;--on:#12152b;--ok:#6fdca0;--bad:#ff9a8b}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:560px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+/* Only main scrolls. If the page did, Safari would fold its toolbar and take the first tap on the menu. */
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:max(20px,env(safe-area-inset-top)) max(16px,calc(50% - 264px)) 28px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .logo{display:block;height:44px;width:auto;color:var(--text)}
 .logo .arch{stroke:var(--main)}.logo .ball{fill:var(--dot)}
@@ -45,12 +46,12 @@ li:first-child{border-top:0;padding-top:0}li:last-child{padding-bottom:0}
 li>div:first-child{min-width:0;overflow-wrap:anywhere;font-weight:600}li .soft{font-weight:400}
 li .acts{display:flex;gap:6px;flex:none}li button.plain{padding:8px 12px;font-size:14px;flex:none}
 #nets{margin-bottom:16px}#nets li{padding:0 0 8px;border:0}#nets button{width:100%;text-align:left;font-size:16px;min-height:50px}
-nav{position:fixed;z-index:1;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+nav{flex:none;display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
 nav button{flex:1 1 0;min-width:0;max-width:112px;min-height:56px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;color:var(--soft);font-size:12px;border-radius:12px}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav [aria-current=true]{color:var(--main)}nav [aria-current=true]::after{content:"";width:6px;height:6px;margin:-1px 0 -3px;border-radius:50%;background:var(--dot)}
 #msg{position:fixed;z-index:2;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;padding:14px 18px;border-radius:16px;background:var(--text);color:var(--bg);font-weight:600}
-.intro #msg{position:static}.intro main{padding-bottom:32px}
+.intro #msg{position:static}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 )CSS";
 
@@ -58,14 +59,15 @@ const char kPortalPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/svg+xml" href="/icon.svg"><title>Ringo</title>
 <link rel="stylesheet" href="/style.css"></head><body class="intro"><main>
 )HTML" RINGO_LOGO R"HTML(
-<h1 data-t="portalTitle"></h1><p data-t="portalIntro"></p>
+<h1 id="head" data-t="portalTitle"></h1><p id="intro" data-t="portalIntro"></p>
+<div id="done" class="card" hidden><p data-t="portalDone"></p><p><b>http://ringo.local</b></p><p id="ip" class="soft"></p></div>
 <form id="f" class="card">
 <p id="scan" class="soft" role="status"></p>
 <label><span data-t="network"></span><input id="ssid" list="list" maxlength="32" required autocomplete="off" autocapitalize="none"></label>
 <datalist id="list"></datalist>
 <ul id="nets"></ul>
 <label><span data-t="wifiPassword"></span><input id="pass" type="password" maxlength="64" autocomplete="off"></label>
-<button data-t="connect"></button></form>
+<button id="go" data-t="connect"></button></form>
 <p id="msg" role="status" hidden></p></main>
 <script src="/strings.js"></script><script>
 const $=i=>document.getElementById(i);
@@ -79,12 +81,26 @@ async function scan(){
   for(const n of new Set(d.networks)){const l=document.createElement('li'),b=document.createElement('button');
    b.type='button';b.className='plain';b.textContent=n;b.onclick=()=>{$('ssid').value=n;$('pass').focus()};l.append(b);$('nets').append(l)}
  }catch(e){setTimeout(scan,3000)}}
-$('f').onsubmit=async e=>{e.preventDefault();
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function joinStatus(){try{return await(await fetch('/api/wifi/status')).json()}catch(e){}}
+function done(s){$('f').hidden=$('intro').hidden=$('msg').hidden=true;$('head').textContent=T.portalDoneTitle;$('ip').textContent='http://'+s.ip;$('done').hidden=false}
+// Checking may move the access point to another channel, so lost replies are normal.
+async function follow(){
+ $('go').disabled=true;say(T.checking);
+ for(const end=Date.now()+50000;Date.now()<end;){
+  await wait(1500);const s=await joinStatus();
+  if(!s||s.state=='connecting')continue;
+  // Loading a page makes the phone repeat its internet check.
+  if(s.state=='connected')return location.replace('/?done');
+  $('go').disabled=false;return say(T.errors[s.error]||T.errors.wifi_failed)}
+ $('go').disabled=false;say(T.portalLost)}
+$('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
  try{const r=await fetch('/api/wifi',{method:'POST',headers:{'X-Ringo':'1','Content-Type':'application/json'},
   body:JSON.stringify({ssid:$('ssid').value,password:$('pass').value})});
-  if(r.ok){$('f').hidden=true;say(T.portalDone)}else{const c=(await r.json()).error;say(T.errors[c]||T.errorOther+' '+c)}
- }catch(e){say(T.noConnection)}};
-scan();
+  if(!r.ok){const c=(await r.json()).error;$('go').disabled=false;return say(T.errors[c]||T.errorOther+' '+c)}
+ }catch(e){}
+ follow()};
+joinStatus().then(s=>{if(s&&s.state=='connected')return done(s);if(s&&s.state=='connecting')follow();scan()});
 </script></body></html>)HTML";
 
 const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><meta charset="utf-8">
@@ -94,12 +110,12 @@ const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><m
 <div id="hero">)HTML" RINGO_LOGO R"HTML(</div>
 
 <form id="auth" class="card" hidden><h2 id="authTitle"></h2><p id="authIntro" class="soft" data-t="setupIntro"></p>
-<label><span data-t="password"></span><input id="authPass" type="password" maxlength="100" required></label>
+<label><span data-t="password"></span><input id="authPass" name="password" type="password" maxlength="100" required></label>
+<label id="authAgain"><span data-t="repeatPassword"></span><input id="authPass2" name="password2" type="password" maxlength="100" autocomplete="new-password" required></label>
 <button id="authGo"></button></form>
 
 <div id="app" hidden>
 <h1 id="title">Ringo</h1><p id="sip" class="state" role="status"></p><p id="warn" class="bad" role="status" hidden></p>
-<nav id="tabs"></nav>
 
 <section id="numbers">
 <form id="numForm" class="card"><h2 data-t="addNumber"></h2>
@@ -139,6 +155,7 @@ const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><m
 <form id="passForm" class="card"><h2 data-t="changePassword"></h2>
 <label><span data-t="oldPassword"></span><input id="oldPass" type="password" autocomplete="current-password" required></label>
 <label><span data-t="newPassword"></span><input id="newPass" type="password" minlength="10" maxlength="100" autocomplete="new-password" required></label>
+<label><span data-t="repeatPassword"></span><input id="newPass2" type="password" maxlength="100" autocomplete="new-password" required></label>
 <button data-t="changePassword"></button></form>
 <div class="card"><h2 data-t="backup"></h2><p><button id="export" class="plain" data-t="exportNumbers"></button></p>
 <label><span data-t="importNumbers"></span><input id="import" type="file" accept=".json,application/json"></label></div>
@@ -148,8 +165,11 @@ const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><m
 <label><span data-t="password"></span><input id="facPass" type="password" autocomplete="current-password" required></label><button data-t="factory"></button></form>
 </section></div>
 <p id="msg" role="status" hidden></p></main>
+<nav id="tabs" hidden></nav>
 <script src="/strings.js"></script><script>
 const $=i=>document.getElementById(i),all=(s,r=document)=>r.querySelectorAll(s);
+// Only for the first setup. Removed when signing in: with two password fields Safari sees a new account and fills nothing.
+const again=$('authAgain');
 let setup=false,timer=0,hide=0,callsText='';
 all('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
 all('[data-o]').forEach(e=>{for(const k in T[e.dataset.o])e.add(new Option(T[e.dataset.o][k],k))});
@@ -166,14 +186,15 @@ async function api(path,body,quiet){
  if(r.status==401)showAuth();
  if(!quiet)say((T.errors[d.error]||T.errorOther+' '+d.error)+(d.field?': '+d.field:''));
 }
-function showAuth(){clearInterval(timer);document.body.className='intro';$('app').hidden=$('top').hidden=true;$('auth').hidden=$('hero').hidden=false;
+function showAuth(){clearInterval(timer);document.body.className='intro';$('app').hidden=$('top').hidden=$('tabs').hidden=true;$('auth').hidden=$('hero').hidden=false;
  $('authTitle').textContent=setup?T.setupTitle:T.loginTitle;$('authGo').textContent=setup?T.setPassword:T.login;
- $('authIntro').hidden=!setup;$('authPass').autocomplete=setup?'new-password':'current-password';$('authPass').minLength=setup?10:0}
+ $('authIntro').hidden=!setup;$('authPass').autocomplete=setup?'new-password':'current-password';$('authPass').minLength=setup?10:0;if(!setup)again.remove()}
 async function start(){const s=await api('state');if(!s)return setTimeout(start,5000);setup=s.setup;s.signed_in?showApp():showAuth()}
 $('auth').onsubmit=async e=>{e.preventDefault();
- if(await api(setup?'setup':'login',{password:$('authPass').value})){setup=false;$('authPass').value='';showApp()}};
+ if(setup&&$('authPass').value!=$('authPass2').value)return say(T.passwordsDiffer);
+ if(await api(setup?'setup':'login',{password:$('authPass').value}))location.reload()};
 $('logout').onclick=async()=>{await api('logout',{});showAuth()};
-function showApp(){document.body.className='';$('auth').hidden=$('hero').hidden=true;$('app').hidden=$('top').hidden=false;tab('numbers');refresh();clearInterval(timer);timer=setInterval(refresh,5000)}
+function showApp(){document.body.className='';$('auth').hidden=$('hero').hidden=true;$('app').hidden=$('top').hidden=$('tabs').hidden=false;tab('numbers');refresh();clearInterval(timer);timer=setInterval(refresh,5000)}
 
 const tabs={numbers:T.tabNumbers,calls:T.tabCalls,sipTab:T.tabSip,output:T.tabOutput,system:T.tabSystem};
 const icons={numbers:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/>',
@@ -181,7 +202,7 @@ calls:'<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0
 sipTab:'<path d="M2 9a15 15 0 0 1 20 0M5.500 13a10 10 0 0 1 13 0M9 16.500a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r=".5"/>',
 output:'<path d="M12 3v9M6.500 6.500a8 8 0 1 0 11 0"/>',
 system:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>'};
-for(const id in tabs){const b=el('button');b.type='button';b.onclick=()=>{tab(id);scrollTo(0,0)};b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.append(el('span',tabs[id]));b.dataset.id=id;$('tabs').append(b)}
+for(const id in tabs){const b=el('button');b.type='button';b.onclick=()=>{tab(id);document.querySelector('main').scrollTop=0};b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.append(el('span',tabs[id]));b.dataset.id=id;$('tabs').append(b)}
 function tab(id){for(const t in tabs)$(t).hidden=t!=id;
  all('button',$('tabs')).forEach(b=>{const on=b.dataset.id==id;b.setAttribute('aria-current',on)});
  if(id=='numbers')numbers();if(id=='calls'){callsText='';calls()}if(id=='sipTab'||id=='output')settings()}
@@ -222,7 +243,9 @@ all('.settings').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const d={};
 $('trigger').onclick=async()=>{if(confirm(T.triggerAsk)&&await api('trigger',{}))say(T.triggered)};
 
 $('reboot').onclick=async()=>{if(await api('reboot',{}))say(T.rebooting)};
-$('passForm').onsubmit=async e=>{e.preventDefault();if(await api('password',{old:$('oldPass').value,new:$('newPass').value})){e.target.reset();say(T.saved)}};
+$('passForm').onsubmit=async e=>{e.preventDefault();
+ if($('newPass').value!=$('newPass2').value)return say(T.passwordsDiffer);
+ if(await api('password',{old:$('oldPass').value,new:$('newPass').value})){e.target.reset();say(T.saved)}};
 $('export').onclick=async()=>{const n=await api('numbers');if(!n)return;const a=el('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(n,null,1)],{type:'application/json'}));a.download='ringo-numbers.json';a.click();URL.revokeObjectURL(a.href)};
 $('import').onchange=async e=>{const f=e.target.files[0];if(!f)return;let list;

@@ -11,11 +11,14 @@ portalTitle:'Połącz Ringo z Wi-Fi',
 portalIntro:'Wybierz domową sieć 2,4 GHz i podaj jej hasło.',
 network:'Nazwa sieci',wifiPassword:'Hasło Wi-Fi',connect:'Połącz',
 scanning:'Szukam sieci…',scanDone:'Wybierz sieć z listy lub wpisz nazwę.',
-portalDone:'Zapisano. Połącz telefon z domowym Wi-Fi i za minutę otwórz http://ringo.local. Jeśli panel się nie pojawi, hasło mogło być błędne: przytrzymaj przycisk FLASH przez 5 s i spróbuj ponownie.',
+checking:'Sprawdzam hasło i połączenie… Może to potrwać do pół minuty.',
+portalDoneTitle:'Połączono z Wi-Fi',
+portalDone:'Hasło jest poprawne, sieć zapisana. Sieć Ringo-Setup zaraz się wyłączy, a telefon powinien wrócić do domowego Wi-Fi. Za pół minuty otwórz w przeglądarce:',
+portalLost:'Telefon stracił połączenie z Ringo-Setup. Sprawdź, czy za minutę działa http://ringo.local. Jeśli nie, połącz się z Ringo-Setup i spróbuj ponownie.',
 
 setupTitle:'Ustaw hasło administratora',
 setupIntro:'Co najmniej 10 znaków. Nie używaj hasła z innych miejsc: ruch w sieci domowej nie jest szyfrowany. Do czasu ustawienia hasła połączenia niczego nie uruchamiają.',
-loginTitle:'Zaloguj się',password:'Hasło',setPassword:'Ustaw hasło',login:'Zaloguj',logout:'Wyloguj',
+loginTitle:'Zaloguj się',password:'Hasło',repeatPassword:'Powtórz hasło',passwordsDiffer:'Hasła nie są takie same.',setPassword:'Ustaw hasło',login:'Zaloguj',logout:'Wyloguj',
 
 tabNumbers:'Numery',tabCalls:'Połączenia',tabSip:'SIP',tabOutput:'Wyjście',tabSystem:'System',
 
@@ -69,6 +72,7 @@ weak_password:'Hasło musi mieć od 10 do 100 znaków.',wrong_password:'Złe has
 too_many_attempts:'Za dużo błędnych prób. Odczekaj minutę.',unauthorized:'Sesja wygasła. Zaloguj się ponownie.',
 already_set:'Hasło jest już ustawione.',locked:'Za szybko. Odczekaj chwilę.',
 output_disabled:'Wyjście jest wyłączone.',update_failed:'Aktualizacja się nie udała. Działa poprzednia wersja.',
-invalid_wifi:'Podaj nazwę sieci i hasło (co najmniej 8 znaków).',pairing_active:'Trwa parowanie Wi-Fi.',
+wifi_wrong_password:'Złe hasło Wi-Fi. Popraw je i spróbuj ponownie.',wifi_not_found:'Nie znaleziono tej sieci. Sprawdź nazwę i czy sieć działa w paśmie 2,4 GHz.',
+wifi_failed:'Nie udało się połączyć. Sprawdź hasło i spróbuj ponownie.',invalid_wifi:'Podaj nazwę sieci i hasło (co najmniej 8 znaków).',pairing_active:'Trwa parowanie Wi-Fi.',
 forbidden:'Otwórz panel pod adresem http://ringo.local lub adresem IP.'},errorOther:'Błąd:'
 };)JS";
