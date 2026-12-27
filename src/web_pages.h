@@ -179,7 +179,7 @@ let setup=false,timer=0,hide=0,callsText='';
 all('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
 all('[data-o]').forEach(e=>{for(const k in T[e.dataset.o])e.add(new Option(T[e.dataset.o][k],k))});
 for(const h of [1,3,6,12])$('partyTime').add(new Option(T['hours'+h],h*60));
-function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(hide);hide=setTimeout(()=>$('msg').hidden=true,6000)}
+function say(t,keep){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(hide);if(!keep)hide=setTimeout(()=>$('msg').hidden=true,6000)}
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function button(text,click){const b=el('button',text,'plain');b.type='button';b.onclick=click;return b}
 // Resolves to the reply, or undefined after showing the error.
@@ -248,7 +248,20 @@ all('.settings').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const d={};
  if(await api('settings',d)){say(T.saved);settings();refresh()}});
 $('trigger').onclick=async()=>{if(confirm(T.triggerAsk)&&await api('trigger',{}))say(T.triggered)};
 
-$('reboot').onclick=async()=>{if(await api('reboot',{}))say(T.rebooting)};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// Loads the page again once the restarted device answers.
+async function comeBack(text){
+ clearInterval(timer);say(text,true);$('app').inert=$('tabs').inert=true;
+ await wait(5000);
+ for(let left=28,signIn=5;left>0;left--){
+  const c=new AbortController(),k=setTimeout(()=>c.abort(),3000);let s;
+  try{s=await(await fetch('/api/state',{signal:c.signal})).json()}catch(e){}
+  clearTimeout(k);
+  // A remembered device is recognized only after the clock is set, so give it a moment.
+  if(s&&(s.signed_in||--signIn<=0))return location.reload();
+  await wait(2000)}
+ $('app').inert=$('tabs').inert=false;say(T.notBack,true)}
+$('reboot').onclick=async()=>{if(await api('reboot',{}))comeBack(T.rebooting)};
 $('passForm').onsubmit=async e=>{e.preventDefault();
  if($('newPass').value!=$('newPass2').value)return say(T.passwordsDiffer);
  if(await api('password',{old:$('oldPass').value,new:$('newPass').value})){e.target.reset();say(T.saved)}};
@@ -260,8 +273,8 @@ $('import').onchange=async e=>{const f=e.target.files[0];if(!f)return;let list;
  let good=0,bad=0;for(const n of list){n&&await api('numbers',{number:String(n.number||''),name:String(n.name||''),expires:String(n.expires||'')},true)?good++:bad++}
  say(T.importDone+' '+good+(bad?', '+T.importFailed+' '+bad:''))};
 $('updForm').onsubmit=async e=>{e.preventDefault();const d=new FormData();d.append('firmware',$('firmware').files[0]);
- $('updGo').disabled=true;clearInterval(timer);say(T.updating);
- try{const r=await fetch('/api/update',{method:'POST',headers:{'X-Ringo':'1'},body:d}),j=await r.json();say(r.ok?T.updated:T.errors[j.error]||T.errorOther+' '+j.error)}
+ $('updGo').disabled=true;clearInterval(timer);say(T.updating,true);
+ try{const r=await fetch('/api/update',{method:'POST',headers:{'X-Ringo':'1'},body:d}),j=await r.json();if(r.ok)return comeBack(T.updated);say(T.errors[j.error]||T.errorOther+' '+j.error)}
  catch(x){say(T.noConnection)}
  $('updGo').disabled=false;timer=setInterval(refresh,5000)};
 $('facForm').onsubmit=async e=>{e.preventDefault();if(confirm(T.factoryAsk)&&await api('factory_reset',{password:$('facPass').value}))say(T.rebooting)};
