@@ -9,7 +9,7 @@
 
 Ringo is ESP8266 firmware that turns an incoming phone call into a pulse on a GPIO pin. The first use is opening a driveway gate: guests call a number, Ringo checks who is calling, presses the gate remote and ends the call. Guests need no app and no smartphone.
 
-> **Status:** early development. The firmware currently only contains Wi-Fi connection and settings code, not yet built or tested on the ESP8266 board.
+> **Status:** early development. Pairing, the admin panel and calls from the local test server work on the board. Firmware updates, long-term operation and a real VoIP provider have not been tested yet.
 
 ## How it works
 
@@ -18,20 +18,22 @@ Ringo is ESP8266 firmware that turns an incoming phone call into a pulse on a GP
 3. It lets the phone ring for about 3 seconds, so a call made by mistake can be cancelled.
 4. It pulses the output and ends the call. No audio is ever handled.
 
-## Planned features
+## Features
 
 - Allowed numbers with names and optional expiry dates
 - Admin panel at `http://ringo.local`
 - Wi-Fi pairing through the `Ringo-Setup` network
 - Configurable pulse length and output pin
 - Configurable way of ending the call
-- OTA updates
+- Firmware updates from the panel
 
 ## Hardware
 
 - ESP8266 NodeMCU V3 board (ESP-12F, 4 MB flash, CH340)
 - Relay or optocoupler between the output pin (GPIO5, marked D1, by default) and the controlled device
 - 10 kΩ resistor holding the output pin at its idle level (to GND for an active-high output)
+
+With a PC817 optocoupler: output pin → 330 Ω resistor → PC817 pin 1 (anode), PC817 pin 2 (cathode) → GND, and pins 4 and 3 across the button contacts, pin 4 on the more positive one. The series resistor is required: without it the LED overloads the GPIO.
 
 Never connect a remote's button contacts directly to a GPIO pin.
 
@@ -45,15 +47,25 @@ pio run -t upload            # flash
 pio device monitor --echo    # serial console
 ```
 
-No credentials live in the source. Everything is set at runtime and stored in the board's flash. Until the pairing portal and admin panel exist, use the serial console:
+No credentials live in the source. Everything is set at runtime and stored in the board's flash.
 
-```
-set wifi_ssid My Network
-set wifi_pass my-password
-reboot
+1. Without a saved network the board opens the `Ringo-Setup` Wi-Fi for 5 minutes. Join it, open `http://192.168.4.1` and choose your home network.
+2. Open `http://ringo.local` and set the admin password. Until then calls trigger nothing.
+3. Add allowed numbers and enter the SIP account in the panel.
+
+Holding the FLASH button for 5 s opens pairing again; 15 s resets the admin password. The serial console (`help`) can also show and change settings.
+
+### Testing without a phone number
+
+`tools/sip_test_server.py` acts as a VoIP provider on your computer and calls the board from any made-up number:
+
+```sh
+python3 tools/sip_test_server.py
+call +48600100200      # rings, then triggers if the number is allowed
+call +48600100200 1    # hangs up after 1 second, must trigger nothing
 ```
 
-`show` lists all settings (passwords are masked) and `clear` erases them.
+Host tests run with `pio test -e native`.
 
 ## Safety
 

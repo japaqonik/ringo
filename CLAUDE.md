@@ -24,20 +24,24 @@ A detailed plan in Polish is in `local/PLAN.md`. It is git-ignored, so searches 
 - Build: `pio run`
 - Host tests: `pio test -e native`
 - Flash: `pio run -t upload` (ask first)
+- Calls without a provider: `python3 tools/sip_test_server.py` registers the device and calls it from any number
+- `pio` may be missing from PATH: use `~/.platformio/penv/bin/pio`
 
 ## Modules
 
 | Module | Responsibility |
 |---|---|
-| `sip` | Registration, incoming calls, caller number, ending calls |
+| `lib/sip_core` | SIP parser and client: registration, incoming calls, caller number, ending calls |
+| `calls` | Connects SIP with `access` and `output`; UDP socket, call log, party mode |
 | `access` | Number normalization, allowed list, expiry, decision |
 | `output` | GPIO pulse and lockout |
 | `config` | Runtime settings in LittleFS, serial console |
 | `storage` | Allowed numbers as JSON in LittleFS |
-| `web` | Admin panel and API |
-| `net` | Wi-Fi, pairing, mDNS, NTP, OTA |
+| `web` | Admin panel, API, pairing portal, firmware upload |
+| `net` | Wi-Fi, pairing, mDNS, NTP |
+| `button` | FLASH button (5 s pairing, 15 s admin password reset) and status LED |
 
-`access` and the SIP parser stay free of Arduino dependencies and have host tests.
+`access` and `sip_core` stay free of Arduino dependencies and have host tests.
 
 ## Rules that must hold
 
@@ -55,13 +59,16 @@ A detailed plan in Polish is in `local/PLAN.md`. It is git-ignored, so searches 
 
 ## Stages
 
-Work on one stage at a time and stop for hardware testing at the end of each.
+All stages are implemented. Confirmed on hardware:
 
-1. **SIP prototype (current).** REGISTER over UDP with digest auth, keep-alive, OPTIONS, INVITE, CANCEL, ACK. Log the caller number. Test against a local Asterisk server.
-2. Output pulse with configurable length and pin, tested on an LED.
-3. Allowed numbers in LittleFS.
-4. Wi-Fi pairing portal.
-5. Admin panel.
-6. OTA, watchdog, long-run test.
+- Boot, serial console, Wi-Fi pairing portal, admin panel.
+- Reboot and power loss cause no pulse.
+- Calls from `tools/sip_test_server.py`: trigger, early hang-up, hidden and unknown numbers.
+
+Not confirmed yet:
+
+1. Reliable operation of the remote: the pulse lights its LED, but the gate does not always react.
+2. OTA, router restart, long run.
+3. Calls through a real VoIP provider and phone number.
 
 Do not claim something works on hardware unless the user has confirmed it.
