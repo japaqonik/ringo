@@ -26,14 +26,14 @@ bool stopped = false;
 bool dnsFailed = false;
 uint32_t dnsFailedAt = 0;
 
-bool party = false;
-uint32_t partyFrom = 0;
-uint32_t partyMs = 0;
+bool anyCaller = false;
+uint32_t anyCallerFrom = 0;
+uint32_t anyCallerMs = 0;
 std::deque<calls::Record> records;
 
 access::Decision decide(const std::string& number) {
   return access::decide(storage::entries(), number, net::today().c_str(),
-                        calls::partySecondsLeft() > 0);
+                        calls::anyCallerSecondsLeft() > 0);
 }
 
 void record(const std::string& number, const char* result) {
@@ -179,20 +179,20 @@ void stop() {
   stopped = true;
 }
 
-void setParty(uint32_t minutes) {
-  party = minutes > 0;
-  partyFrom = millis();
-  partyMs = minutes * 60000;
+void setAnyCaller(uint32_t minutes) {
+  anyCaller = minutes > 0;
+  anyCallerFrom = millis();
+  anyCallerMs = minutes * 60000;
 }
 
-uint32_t partySecondsLeft() {
-  if (!party) return 0;
-  const uint32_t elapsed = millis() - partyFrom;
-  if (elapsed >= partyMs) {
-    party = false;
+uint32_t anyCallerSecondsLeft() {
+  if (!anyCaller) return 0;
+  const uint32_t elapsed = millis() - anyCallerFrom;
+  if (elapsed >= anyCallerMs) {
+    anyCaller = false;
     return 0;
   }
-  return (partyMs - elapsed + 999) / 1000;
+  return (anyCallerMs - elapsed + 999) / 1000;
 }
 
 const char* state() {

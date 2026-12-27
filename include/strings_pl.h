@@ -5,19 +5,19 @@
 const char kStringsPl[] PROGMEM = R"JS(const T={
 loading:'Wczytuję…',
 save:'Zapisz',cancel:'Anuluj',remove:'Usuń',edit:'Edytuj',saved:'Zapisano.',
-noConnection:'Brak odpowiedzi z urządzenia. Sprawdź, czy jesteś w domowej sieci Wi-Fi.',
+noConnection:'Brak odpowiedzi z urządzenia. Sprawdź, czy korzystasz z tej samej sieci Wi-Fi.',
 
 portalTitle:'Połącz Ringo z Wi-Fi',
-portalIntro:'Wybierz domową sieć 2,4 GHz i podaj jej hasło.',
+portalIntro:'Wybierz swoją sieć 2,4 GHz i podaj jej hasło.',
 network:'Nazwa sieci',wifiPassword:'Hasło Wi-Fi',connect:'Połącz',
 scanning:'Szukam sieci…',scanDone:'Wybierz sieć z listy lub wpisz nazwę.',
 checking:'Sprawdzam hasło i połączenie… Może to potrwać do pół minuty.',
 portalDoneTitle:'Połączono z Wi-Fi',
-portalDone:'Hasło jest poprawne, sieć zapisana. Sieć Ringo-Setup zaraz się wyłączy, a telefon powinien wrócić do domowego Wi-Fi. Za pół minuty otwórz w przeglądarce:',
+portalDone:'Hasło jest poprawne, sieć zapisana. Sieć Ringo-Setup zaraz się wyłączy, a telefon powinien wrócić do zwykłej sieci Wi-Fi. Za pół minuty otwórz w przeglądarce:',
 portalLost:'Telefon stracił połączenie z Ringo-Setup. Sprawdź, czy za minutę działa http://ringo.local. Jeśli nie, połącz się z Ringo-Setup i spróbuj ponownie.',
 
 setupTitle:'Ustaw hasło administratora',
-setupIntro:'Co najmniej 10 znaków. Nie używaj hasła z innych miejsc: ruch w sieci domowej nie jest szyfrowany. Do czasu ustawienia hasła połączenia niczego nie uruchamiają.',
+setupIntro:'Co najmniej 10 znaków. Nie używaj hasła z innych miejsc: ruch w sieci lokalnej nie jest szyfrowany. Do czasu ustawienia hasła połączenia niczego nie uruchamiają.',
 loginTitle:'Zaloguj się',password:'Hasło',remember:'Nie wylogowuj mnie przez 30 dni',repeatPassword:'Powtórz hasło',passwordsDiffer:'Hasła nie są takie same.',setPassword:'Ustaw hasło',login:'Zaloguj',logout:'Wyloguj',
 
 tabNumbers:'Numery',tabCalls:'Połączenia',tabSip:'SIP',tabOutput:'Wyjście',tabSystem:'System',
@@ -25,8 +25,8 @@ tabNumbers:'Numery',tabCalls:'Połączenia',tabSip:'SIP',tabOutput:'Wyjście',ta
 number:'Numer telefonu',name:'Nazwa',expires:'Ważny do (włącznie, opcjonalnie)',
 addNumber:'Dodaj numer',noNumbers:'Lista jest pusta. Dodaj pierwszy numer powyżej.',
 until:'ważny do',expired:'wygasł',removeAsk:'Usunąć ten numer?',
-party:'Tryb impreza',partyIntro:'Przez wybrany czas działa każdy widoczny numer. Restart kończy ten tryb.',
-partyTime:'Czas trwania',partyStart:'Włącz',partyStop:'Wyłącz teraz',partyLeft:'Włączony, pozostało min:',
+anyCaller:'Dostęp dla wszystkich',anyCallerIntro:'Przez wybrany czas wyjście może uruchomić każdy, kto dzwoni z widocznego numeru. Restart urządzenia to kończy.',
+anyCallerTime:'Czas trwania',anyCallerStart:'Włącz',anyCallerStop:'Wyłącz teraz',anyCallerLeft:'Włączony, pozostało min:',
 hours1:'1 godzina',hours3:'3 godziny',hours6:'6 godzin',hours12:'12 godzin',
 
 noCalls:'Nie było jeszcze połączeń.',callsIntro:'Ostatnie 20 połączeń od uruchomienia urządzenia.',
@@ -50,7 +50,7 @@ pulse:'Długość impulsu (ms)',pulseHint:'Od 200 do 3000.',
 lockout:'Blokada po impulsie (ms)',lockoutHint:'Od 2000 do 3000.',
 pin:'Pin wyjścia',level:'Stan aktywny',levels:{high:'Wysoki (rezystor do GND)',low:'Niski (rezystor do 3,3 V)'},
 pinWarning:'Po zmianie pinu lub stanu aktywnego odłącz zasilanie i przełóż przewód oraz rezystor. Zmiana działa po restarcie.',
-trigger:'Wyzwól teraz',triggerAsk:'Uruchomić wyjście teraz? Sprawdź, czy nikogo nie ma w pobliżu.',triggered:'Wysłano impuls.',
+trigger:'Wyzwól teraz',triggerAsk:'Uruchomić wyjście teraz? Upewnij się, że to bezpieczne.',triggered:'Wysłano impuls.',
 
 oldPassword:'Obecne hasło',newPassword:'Nowe hasło',changePassword:'Zmień hasło',
 backup:'Kopia numerów',exportNumbers:'Pobierz plik',importNumbers:'Wczytaj plik',

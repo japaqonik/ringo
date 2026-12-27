@@ -40,7 +40,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 input::-webkit-date-and-time-value{text-align:left;min-height:1.5em}
 .check{display:flex;align-items:center;gap:12px;min-height:44px}.check input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:var(--main)}.check span{margin:0;font-weight:400}
 button{border:0;background:var(--main);color:var(--on);font-weight:650;cursor:pointer}
-form>button,#partyOff>button,#partyOn>button,.wide{width:100%}
+form>button,#anyCallerOff>button,#anyCallerOn>button,.wide{width:100%}
 button.plain{background:var(--tint);color:var(--main);min-height:44px}
 button:active{transform:scale(.98)}button:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--main);outline-offset:2px}
@@ -129,9 +129,9 @@ const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><m
 <label><span data-t="expires"></span><input id="nExpires" type="date"></label>
 <button data-t="save"></button></form>
 <div class="card"><p id="numEmpty" data-t="noNumbers" hidden></p><ul id="numList"></ul></div>
-<div class="card"><h2 data-t="party"></h2><p class="soft" data-t="partyIntro"></p>
-<div id="partyOff"><label><span data-t="partyTime"></span><select id="partyTime"></select></label><button id="partyStart" data-t="partyStart"></button></div>
-<div id="partyOn" hidden><p id="partyLeft"></p><button id="partyStop" data-t="partyStop"></button></div></div>
+<div class="card"><h2 data-t="anyCaller"></h2><p class="soft" data-t="anyCallerIntro"></p>
+<div id="anyCallerOff"><label><span data-t="anyCallerTime"></span><select id="anyCallerTime"></select></label><button id="anyCallerStart" data-t="anyCallerStart"></button></div>
+<div id="anyCallerOn" hidden><p id="anyCallerLeft"></p><button id="anyCallerStop" data-t="anyCallerStop"></button></div></div>
 </section>
 
 <section id="calls" hidden><div class="card"><p class="soft" data-t="callsIntro"></p>
@@ -178,7 +178,7 @@ const again=$('authAgain');
 let setup=false,timer=0,hide=0,callsText='';
 all('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
 all('[data-o]').forEach(e=>{for(const k in T[e.dataset.o])e.add(new Option(T[e.dataset.o][k],k))});
-for(const h of [1,3,6,12])$('partyTime').add(new Option(T['hours'+h],h*60));
+for(const h of [1,3,6,12])$('anyCallerTime').add(new Option(T['hours'+h],h*60));
 function say(t,keep){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(hide);if(!keep)hide=setTimeout(()=>$('msg').hidden=true,6000)}
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function button(text,click){const b=el('button',text,'plain');b.type='button';b.onclick=click;return b}
@@ -218,7 +218,7 @@ async function refresh(){const s=await api('status',undefined,true);if(!s)return
  $('sip').textContent=T.sipStates[s.sip_state]+(e?': '+x:'');$('sip').className='state '+({failed:'bad',registered:'good'}[s.sip_state]||'');
  $('version').textContent=T.version+' '+s.version+(s.version_modified?' '+T.versionModified:'');
  $('warn').textContent=s.output_enabled?T.rebootNeeded:T.outputOff;$('warn').hidden=s.output_enabled&&!s.reboot_needed;
- $('partyOn').hidden=!s.party_seconds;$('partyOff').hidden=!!s.party_seconds;$('partyLeft').textContent=T.partyLeft+' '+Math.ceil(s.party_seconds/60);
+ $('anyCallerOn').hidden=!s.any_caller_seconds;$('anyCallerOff').hidden=!!s.any_caller_seconds;$('anyCallerLeft').textContent=T.anyCallerLeft+' '+Math.ceil(s.any_caller_seconds/60);
  $('info').replaceChildren(...[[T.address,s.ip],[T.signal,s.rssi+' dBm'],[T.uptime,(s.uptime_seconds/3600).toFixed(1)],[T.memory,s.free_heap]]
   .map(([k,v])=>{const l=el('li');l.append(el('div',k),el('div',String(v)));return l}));
  if(!$('calls').hidden)calls()}
@@ -232,8 +232,8 @@ async function numbers(){const list=await api('numbers');if(!list)return;$('numE
   l.append(t,a);return l}))}
 $('numForm').onsubmit=async e=>{e.preventDefault();
  if(await api('numbers',{number:$('nNumber').value,name:$('nName').value.trim(),expires:$('nExpires').value})){e.target.reset();say(T.saved);numbers()}};
-$('partyStart').onclick=async()=>{if(await api('party',{minutes:+$('partyTime').value}))refresh()};
-$('partyStop').onclick=async()=>{if(await api('party',{minutes:0}))refresh()};
+$('anyCallerStart').onclick=async()=>{if(await api('any_caller',{minutes:+$('anyCallerTime').value}))refresh()};
+$('anyCallerStop').onclick=async()=>{if(await api('any_caller',{minutes:0}))refresh()};
 
 async function calls(){const list=await api('calls',undefined,true);if(!list)return;
  const text=JSON.stringify(list);if(text==callsText)return;callsText=text;$('callEmpty').hidden=list.length>0;

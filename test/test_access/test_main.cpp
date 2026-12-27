@@ -33,8 +33,8 @@ void validates_dates() {
 void decides() {
   const std::vector<access::Entry> entries = {
       {"+48600100200", "A", ""}, {"+48600100201", "B", "2027-01-10"}};
-  const auto decide = [&](const char* number, const char* today, bool party) {
-    return static_cast<int>(access::decide(entries, number, today, party));
+  const auto decide = [&](const char* number, const char* today, bool anyCaller) {
+    return static_cast<int>(access::decide(entries, number, today, anyCaller));
   };
   const auto is = [](Decision d) { return static_cast<int>(d); };
   TEST_ASSERT_EQUAL(is(Decision::Allowed), decide("600100200", "", false));
@@ -42,7 +42,7 @@ void decides() {
   TEST_ASSERT_EQUAL(is(Decision::Expired), decide("600100201", "2027-01-11", false));
   TEST_ASSERT_EQUAL(is(Decision::Expired), decide("600100201", "", false));
   TEST_ASSERT_EQUAL(is(Decision::Unknown), decide("600100202", "2027-01-01", false));
-  TEST_ASSERT_EQUAL(is(Decision::Party), decide("600100202", "2027-01-01", true));
+  TEST_ASSERT_EQUAL(is(Decision::AnyCaller), decide("600100202", "2027-01-01", true));
   TEST_ASSERT_EQUAL(is(Decision::Hidden), decide("", "2027-01-01", true));
 }
 

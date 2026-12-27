@@ -33,7 +33,7 @@ A detailed plan in Polish is in `local/PLAN.md`. It is git-ignored, so searches 
 | Module | Responsibility |
 |---|---|
 | `lib/sip_core` | SIP parser and client: registration, incoming calls, caller number, ending calls |
-| `calls` | Connects SIP with `access` and `output`; UDP socket, call log, party mode |
+| `calls` | Connects SIP with `access` and `output`; UDP socket, call log, any-caller mode |
 | `access` | Number normalization, allowed list, expiry, decision |
 | `output` | GPIO pulse and lockout |
 | `config` | Runtime settings in LittleFS, serial console |
@@ -52,7 +52,7 @@ A detailed plan in Polish is in `local/PLAN.md`. It is git-ignored, so searches 
 - A caller who hangs up before the minimum ring time (default 3 s) triggers nothing.
 - Accept SIP requests only from the registered server's address. Anything else on the LAN could forge a call.
 - Pulse length (`pulse_ms`, default 800, 200-3000) and output pin (`output_pin`) are runtime settings, editable in the panel and validated on the device. The pin must be on the allowed list; changing it takes effect after a reboot and never causes a pulse.
-- Unknown and hidden numbers never trigger the output, except visible numbers in the time-limited party mode.
+- Unknown and hidden numbers never trigger the output, except visible numbers in the time-limited any-caller mode.
 - Lock the output only 2-3 s after a pulse, not for the whole gate cycle.
 - A lost Wi-Fi network means retrying forever, never entering pairing mode.
 - Never log, display or export passwords. Never commit real phone numbers; use `+48600100200` style examples.

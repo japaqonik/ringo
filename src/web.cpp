@@ -30,7 +30,7 @@ constexpr int kMaxFailures = 5;
 constexpr size_t kMinPassword = 10;
 constexpr size_t kMaxPassword = 100;
 constexpr int kHashRounds = 1000;
-constexpr long kMaxPartyMinutes = 24 * 60;
+constexpr long kMaxAnyCallerMinutes = 24 * 60;
 
 struct Session {
   String token;  // Empty means free
@@ -335,7 +335,7 @@ void getStatus() {
   doc["sip_state"] = calls::state();
   doc["sip_error"] = calls::error();
   doc["output_enabled"] = output::enabled();
-  doc["party_seconds"] = calls::partySecondsLeft();
+  doc["any_caller_seconds"] = calls::anyCallerSecondsLeft();
   doc["reboot_needed"] = rebootNeeded;
   doc["time"] = net::now();
   doc["ip"] = WiFi.localIP().toString();
@@ -439,12 +439,12 @@ void getCalls() {
   reply(200, doc);
 }
 
-void postParty() {
+void postAnyCaller() {
   JsonDocument body;
   if (!readBody(body)) return;
   const long minutes = body["minutes"] | -1L;
-  if (minutes < 0 || minutes > kMaxPartyMinutes) return fail(400, "invalid_duration");
-  calls::setParty(minutes);
+  if (minutes < 0 || minutes > kMaxAnyCallerMinutes) return fail(400, "invalid_duration");
+  calls::setAnyCaller(minutes);
   ok();
 }
 
@@ -625,7 +625,7 @@ void begin() {
   api("/api/numbers", HTTP_POST, Access::Signed, postNumber);
   api("/api/numbers/delete", HTTP_POST, Access::Signed, deleteNumber);
   api("/api/calls", HTTP_GET, Access::Passive, getCalls);
-  api("/api/party", HTTP_POST, Access::Signed, postParty);
+  api("/api/any_caller", HTTP_POST, Access::Signed, postAnyCaller);
   api("/api/trigger", HTTP_POST, Access::Signed, postTrigger);
   api("/api/reboot", HTTP_POST, Access::Signed, postReboot);
   api("/api/factory_reset", HTTP_POST, Access::Signed, postFactoryReset);

@@ -19,8 +19,8 @@ void restart();
 void stop();
 
 // Lets every visible number in for a while. 0 ends it. Does not survive a reboot.
-void setParty(uint32_t minutes);
-uint32_t partySecondsLeft();
+void setAnyCaller(uint32_t minutes);
+uint32_t anyCallerSecondsLeft();
 
 // not_configured, offline, registering, registered or failed.
 const char* state();

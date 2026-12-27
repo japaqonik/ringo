@@ -46,7 +46,7 @@ bool isValidDate(const std::string& date) {
 }
 
 Decision decide(const std::vector<Entry>& entries, const std::string& number,
-                const std::string& today, bool partyMode) {
+                const std::string& today, bool anyCaller) {
   const std::string caller = normalize(number);
   if (caller.empty()) return Decision::Hidden;
   Decision decision = Decision::Unknown;
@@ -58,17 +58,17 @@ Decision decide(const std::vector<Entry>& entries, const std::string& number,
     }
     decision = Decision::Expired;
   }
-  return partyMode ? Decision::Party : decision;
+  return anyCaller ? Decision::AnyCaller : decision;
 }
 
 bool permits(Decision decision) {
-  return decision == Decision::Allowed || decision == Decision::Party;
+  return decision == Decision::Allowed || decision == Decision::AnyCaller;
 }
 
 const char* name(Decision decision) {
   switch (decision) {
     case Decision::Allowed: return "allowed";
-    case Decision::Party: return "party";
+    case Decision::AnyCaller: return "any_caller";
     case Decision::Hidden: return "hidden";
     case Decision::Expired: return "expired";
     case Decision::Unknown: break;
