@@ -63,14 +63,14 @@ A detailed plan in Polish is in `local/PLAN.md`. It is git-ignored, so searches 
 
 All stages are implemented. Confirmed on hardware:
 
-- Boot, serial console, Wi-Fi pairing portal, admin panel.
+- Boot, serial console, Wi-Fi pairing portal, admin panel, firmware update from the panel.
 - Reboot and power loss cause no pulse.
 - Calls from `tools/sip_test_server.py`: trigger, early hang-up, hidden and unknown numbers.
 
 Not confirmed yet:
 
 1. Reliable operation of the remote: the pulse lights its LED, but the gate does not always react.
-2. OTA, router restart, long run.
+2. Router restart, long run.
 3. Calls through a real VoIP provider and phone number.
 
 Do not claim something works on hardware unless the user has confirmed it.
