@@ -9,7 +9,7 @@
 
 Ringo is ESP8266 firmware that turns an incoming phone call into a pulse on a GPIO pin. The first use is opening a driveway gate: guests call a number, Ringo checks who is calling, presses the gate remote and ends the call. Guests need no app and no smartphone.
 
-> **Status:** early development. Pairing, the admin panel, firmware updates and calls from the local test server work on the board. Long-term operation and a real VoIP provider have not been tested yet.
+> **Status:** beta. Everything works on the board, including opening a gate with a call from a mobile phone through a real VoIP provider. Long-term operation has not been tested yet.
 
 ## How it works
 
@@ -66,6 +66,10 @@ call +48600100200 1    # hangs up after 1 second, must trigger nothing
 ```
 
 Host tests run with `pio test -e native`.
+
+### Repeated calls
+
+Some providers treat a declined call as failed and ring again a few seconds later over another route. To Ringo that is a new call, so one phone call can cause two pulses. If the call history shows two entries for one call, change how calls end in the panel. With the provider tested so far, `603` (the default) and `480` were repeated and `486` (busy) was not. A phone may then offer to call again.
 
 ## Safety
 

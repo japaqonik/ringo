@@ -66,11 +66,13 @@ All stages are implemented. Confirmed on hardware:
 - Boot, serial console, Wi-Fi pairing portal, admin panel, firmware update from the panel.
 - Reboot and power loss cause no pulse.
 - Calls from `tools/sip_test_server.py`: trigger, early hang-up, hidden and unknown numbers.
+- Calls from a mobile phone through a real VoIP provider, including opening the gate.
+
+Known provider behavior: after `603` or `480` it calls again within seconds over another route, with a new `Call-ID`, so one phone call gives two pulses. `486` is not repeated and is the setting in use. The default is still `603`.
 
 Not confirmed yet:
 
-1. Reliable operation of the remote: the pulse lights its LED, but the gate does not always react.
-2. Router restart, long run.
-3. Calls through a real VoIP provider and phone number.
+1. Reliable operation of the remote at its final location. Short pulses did not always move the gate from the first location.
+2. Router restart, long run, calls after many idle hours.
 
 Do not claim something works on hardware unless the user has confirmed it.
