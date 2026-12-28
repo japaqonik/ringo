@@ -402,10 +402,11 @@ void getNumbers() {
     doc["number"] = entry.number;
     doc["name"] = entry.name;
     doc["expires"] = entry.expires;
-    String text = first ? "" : ",";
-    first = false;
+    // serializeJson() replaces the text, so the comma goes in afterwards.
+    String text;
     serializeJson(doc, text);
-    server.sendContent(text);
+    server.sendContent(first ? text : "," + text);
+    first = false;
   }
   server.sendContent("]");
   server.sendContent("");
