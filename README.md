@@ -29,12 +29,12 @@ Ringo is ESP8266 firmware that turns an incoming phone call into a pulse on a GP
 
 ## Admin panel
 
-The panel is made for phones and is in Polish. The numbers below are examples.
+The panel is made for phones and is in Polish, with a light and a dark theme that follow the phone's setting. The numbers below are examples.
 
 <p align="center">
-  <img src="assets/panel-numbers.png" alt="Allowed numbers with names and expiry dates" width="30%">
-  <img src="assets/panel-calls.png" alt="Call history with the result of each call" width="30%">
-  <img src="assets/panel-output.png" alt="Output settings: ring time, call ending, pulse length and pin" width="30%">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/panel-numbers-dark.png"><img src="assets/panel-numbers.png" alt="Allowed numbers with names and expiry dates" width="30%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/panel-calls-dark.png"><img src="assets/panel-calls.png" alt="Call history with the result of each call" width="30%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/panel-output-dark.png"><img src="assets/panel-output.png" alt="Output settings: ring time, call ending, pulse length and pin" width="30%"></picture>
 </p>
 
 ## Hardware
