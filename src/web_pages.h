@@ -238,8 +238,9 @@ $('anyCallerStop').onclick=async()=>{if(await api('any_caller',{minutes:0}))refr
 async function calls(){const list=await api('calls',undefined,true);if(!list)return;
  const text=JSON.stringify(list);if(text==callsText)return;callsText=text;$('callEmpty').hidden=list.length>0;
  $('callList').replaceChildren(...list.map(c=>{const l=el('li'),t=el('div');
-  t.append(el('div',c.number||(c.result=='manual'?T.panel:T.hiddenNumber)),el('div',(c.time?new Date(c.time*1000).toLocaleString('pl-PL'):T.timeUnknown)+', '+(T.results[c.result]||c.result),'soft'));
-  l.append(t);if(c.result=='unknown')l.append(button(T.addThis,()=>editNumber(c)));return l}))}
+  t.append(el('div',c.name||c.number||(c.result=='manual'?T.panel:T.hiddenNumber)));if(c.name)t.append(el('div',c.number,'soft'));
+  t.append(el('div',(c.time?new Date(c.time*1000).toLocaleString('pl-PL'):T.timeUnknown)+', '+(T.results[c.result]||c.result),'soft'));
+  l.append(t);if(c.result=='unknown'&&c.name===undefined)l.append(button(T.addThis,()=>editNumber(c)));return l}))}
 
 async function settings(){const s=await api('settings');if(!s)return;
  all('.settings [name]').forEach(i=>{if(i.name=='sip_pass'){i.value='';i.placeholder=s.sip_pass_set?T.sipPassSet:T.sipPassEmpty}else i.value=s[i.name]})}

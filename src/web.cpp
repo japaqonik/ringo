@@ -435,6 +435,10 @@ void getCalls() {
     item["time"] = record.time;
     item["number"] = record.number;
     item["result"] = record.result;
+    // Only numbers on the list get a name, which may be empty.
+    for (const access::Entry& entry : storage::entries()) {
+      if (record.number == entry.number.c_str()) item["name"] = entry.name;
+    }
   }
   reply(200, doc);
 }
