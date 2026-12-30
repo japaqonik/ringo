@@ -29,7 +29,7 @@ Ringo is ESP8266 firmware that turns an incoming phone call into a pulse on a GP
 
 ## Admin panel
 
-The panel is made for phones and is in Polish, with a light and a dark theme that follow the phone's setting. The numbers below are examples.
+The panel is made for phones and is available in English and Polish, with a light and a dark theme that follow the phone's setting. The numbers below are examples.
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="assets/panel-numbers-dark.png"><img src="assets/panel-numbers.png" alt="Allowed numbers with names and expiry dates" width="30%"></picture>

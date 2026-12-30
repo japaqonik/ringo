@@ -23,6 +23,8 @@ constexpr Field kFields[] = {
     {"output_pin", Kind::Choice, "5", 0, 0, "5|4"},
     // Active level. Needs the external resistor to hold the opposite level.
     {"output_level", Kind::Choice, "high", 0, 0, "high|low"},
+    // Panel language. "auto" follows the browser.
+    {"language", Kind::Choice, "auto", 0, 0, "auto|pl|en"},
     {"timezone", Kind::Text, "CET-1CEST,M3.5.0,M10.5.0/3", 0, 60, ""},
     {"admin_hash", Kind::Internal, "", 0, 120, ""},
     {"remembered", Kind::Internal, "", 0, 300, ""},  // Devices that stay signed in

@@ -1,1 +1,1 @@
-Shared headers, including `strings_pl.h` with all user-facing Polish text.
+Shared headers, including `strings_pl.h` and `strings_en.h` with all user-facing text.

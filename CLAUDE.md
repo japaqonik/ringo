@@ -14,8 +14,8 @@ A detailed plan in Polish is in `local/PLAN.md`. It is git-ignored, so searches 
 ## Language and naming
 
 - Everything committed is in English: code, comments, file and branch names, commits, docs, API paths, JSON keys, serial logs.
-- Only text shown to end users (panel, pairing portal) is in Polish. Keep it all in `include/strings_pl.h`.
-- The API returns English error codes such as `invalid_number`; the panel maps them to Polish.
+- Text shown to end users (panel, pairing portal) is in Polish and English, in `include/strings_pl.h` and `include/strings_en.h`. Both files must have the same keys. The `language` setting picks one; `auto` follows the browser.
+- The API returns English error codes such as `invalid_number`; the panel maps them to text.
 - The firmware is generic. Use `output`, `trigger`, `pulse`, never `gate` or `open`. "Brama" is only a device name set in the panel.
 - Fixed names: SSID `Ringo-Setup`, hostname `ringo.local`.
 

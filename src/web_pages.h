@@ -1,7 +1,7 @@
 #pragma once
 #include <pgmspace.h>
 
-// Pages contain no user-facing text: it comes from strings_pl.h through data-t.
+// Pages contain no user-facing text: it comes from strings_pl.h or strings_en.h through data-t.
 
 // The logo from assets/, with colors that follow the light or dark theme.
 #define RINGO_LOGO R"SVG(<svg class="logo" role="img" aria-label="Ringo" viewBox="-8 8 288 124" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M0 88V40M0 62a22 22 0 0 1 22-22M48 88V40"/><circle cx="48" cy="19" r="7.5" fill="currentColor" stroke="none"/><path class="arch" d="M78 88V62a22 22 0 0 1 44 0V88"/><circle class="ball" cx="100" cy="107" r="8.5" stroke="none"/><circle cx="172" cy="64" r="24"/><path d="M196 40V94a24 24 0 0 1-44 13"/><circle cx="248" cy="64" r="24"/></svg>)SVG"
@@ -59,7 +59,7 @@ nav [aria-current=true]{color:var(--main)}nav [aria-current=true]::after{content
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 )CSS";
 
-const char kPortalPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><meta charset="utf-8">
+const char kPortalPage[] PROGMEM = R"HTML(<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/svg+xml" href="/icon.svg"><title>Ringo</title>
 <link rel="stylesheet" href="/style.css"></head><body class="intro"><main>
 )HTML" RINGO_LOGO R"HTML(
@@ -75,6 +75,7 @@ const char kPortalPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><
 <p id="msg" role="status" hidden></p></main>
 <script src="/strings.js"></script><script>
 const $=i=>document.getElementById(i);
+document.documentElement.lang=T.lang;
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
 const say=t=>{$('msg').textContent=t;$('msg').hidden=false};
 $('scan').textContent=T.scanning;
@@ -107,7 +108,7 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
 joinStatus().then(s=>{if(s&&s.state=='connected')return done(s);if(s&&s.state=='connecting')follow();scan()});
 </script></body></html>)HTML";
 
-const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><meta charset="utf-8">
+const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/svg+xml" href="/icon.svg"><title>Ringo</title>
 <link rel="stylesheet" href="/style.css"></head><body class="intro"><main>
 <header id="top" hidden>)HTML" RINGO_LOGO R"HTML(<button id="logout" class="plain" data-t="logout" ></button></header>
@@ -157,6 +158,7 @@ const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><m
 
 <section id="system" hidden>
 <div class="card"><h2 data-t="info"></h2><ul id="info"></ul><p></p><button id="reboot" class="plain" data-t="reboot"></button></div>
+<div class="card"><label><span data-t="language"></span><select id="language" data-o="languages"></select></label></div>
 <form id="passForm" class="card"><h2 data-t="changePassword"></h2>
 <label><span data-t="oldPassword"></span><input id="oldPass" type="password" autocomplete="current-password" required></label>
 <label><span data-t="newPassword"></span><input id="newPass" type="password" minlength="10" maxlength="100" autocomplete="new-password" required></label>
@@ -175,6 +177,7 @@ const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><m
 const $=i=>document.getElementById(i),all=(s,r=document)=>r.querySelectorAll(s);
 // Only for the first setup. Removed when signing in: with two password fields Safari sees a new account and fills nothing.
 const again=$('authAgain');
+document.documentElement.lang=T.lang;
 let setup=false,timer=0,hide=0,callsText='';
 all('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
 all('[data-o]').forEach(e=>{for(const k in T[e.dataset.o])e.add(new Option(T[e.dataset.o][k],k))});
@@ -210,7 +213,7 @@ system:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><c
 for(const id in tabs){const b=el('button');b.type='button';b.onclick=()=>{tab(id);document.querySelector('main').scrollTop=0};b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.append(el('span',tabs[id]));b.dataset.id=id;$('tabs').append(b)}
 function tab(id){for(const t in tabs)$(t).hidden=t!=id;
  all('button',$('tabs')).forEach(b=>{const on=b.dataset.id==id;b.setAttribute('aria-current',on)});
- if(id=='numbers')numbers();if(id=='calls'){callsText='';calls()}if(id=='sipTab'||id=='output')settings()}
+ if(id=='numbers')numbers();if(id=='calls'){callsText='';calls()}if(id=='sipTab'||id=='output'||id=='system')settings()}
 
 async function refresh(){const s=await api('status',undefined,true);if(!s)return;
  $('title').textContent=document.title=s.device_name;
@@ -239,14 +242,15 @@ async function calls(){const list=await api('calls',undefined,true);if(!list)ret
  const text=JSON.stringify(list);if(text==callsText)return;callsText=text;$('callEmpty').hidden=list.length>0;
  $('callList').replaceChildren(...list.map(c=>{const l=el('li'),t=el('div');
   t.append(el('div',c.name||c.number||(c.result=='manual'?T.panel:T.hiddenNumber)));if(c.name)t.append(el('div',c.number,'soft'));
-  t.append(el('div',(c.time?new Date(c.time*1000).toLocaleString('pl-PL'):T.timeUnknown)+', '+(T.results[c.result]||c.result),'soft'));
+  t.append(el('div',(c.time?new Date(c.time*1000).toLocaleString(T.locale):T.timeUnknown)+', '+(T.results[c.result]||c.result),'soft'));
   l.append(t);if(c.result=='unknown'&&c.name===undefined)l.append(button(T.addThis,()=>editNumber(c)));return l}))}
 
-async function settings(){const s=await api('settings');if(!s)return;
+async function settings(){const s=await api('settings');if(!s)return;$('language').value=s.language;
  all('.settings [name]').forEach(i=>{if(i.name=='sip_pass'){i.value='';i.placeholder=s.sip_pass_set?T.sipPassSet:T.sipPassEmpty}else i.value=s[i.name]})}
 all('.settings').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const d={};
  all('[name]',f).forEach(i=>{if(i.name!='sip_pass'||i.value)d[i.name]=i.value});
  if(await api('settings',d)){say(T.saved);settings();refresh()}});
+$('language').onchange=async e=>{if(await api('settings',{language:e.target.value}))location.reload()};
 $('trigger').onclick=async()=>{if(confirm(T.triggerAsk)&&await api('trigger',{}))say(T.triggered)};
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));

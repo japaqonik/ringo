@@ -1,8 +1,9 @@
 #pragma once
 #include <pgmspace.h>
 
-// All text shown to end users. Served as /strings.js and used by both pages.
+// Polish panel text, served as /strings.js to both pages. Must have the same keys as strings_en.h.
 const char kStringsPl[] PROGMEM = R"JS(const T={
+lang:'pl',locale:'pl-PL',
 loading:'Wczytuję…',
 save:'Zapisz',cancel:'Anuluj',remove:'Usuń',edit:'Edytuj',saved:'Zapisano.',
 noConnection:'Brak odpowiedzi z urządzenia. Sprawdź, czy korzystasz z tej samej sieci Wi-Fi.',
@@ -65,6 +66,7 @@ outputOff:'Wyjście jest wyłączone: nieprawidłowe ustawienia pinu.',
 factory:'Ustawienia fabryczne',factoryHint:'Usuwa wszystko, łącznie z numerami, historią połączeń i Wi-Fi.',
 factoryAsk:'Na pewno usunąć wszystkie ustawienia i numery?',
 info:'Urządzenie',address:'Adres IP',signal:'Sygnał Wi-Fi',uptime:'Czas pracy (h)',memory:'Wolna pamięć (B)',
+language:'Język',languages:{auto:'Taki jak w przeglądarce',pl:'Polski',en:'English'},
 
 errors:{invalid_json:'Nieprawidłowe dane.',invalid_number:'Nieprawidłowy numer telefonu.',
 invalid_name:'Nazwa jest za długa.',invalid_date:'Nieprawidłowa data.',list_full:'Lista jest pełna (100 numerów).',

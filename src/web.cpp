@@ -17,6 +17,7 @@
 #include "net.h"
 #include "output.h"
 #include "storage.h"
+#include "strings_en.h"
 #include "strings_pl.h"
 #include "web_pages.h"
 
@@ -572,6 +573,12 @@ void getJoin() {
   reply(200, doc);
 }
 
+PGM_P strings() {
+  String language = config::get("language");
+  if (language == "auto") language = server.header("Accept-Language").substring(0, 2);
+  return language.equalsIgnoreCase("pl") ? kStringsPl : kStringsEn;
+}
+
 void sendPage(PGM_P page, const char* type) {
   server.sendHeader("Cache-Control", "no-store");
   server.sendHeader("X-Frame-Options", "DENY");
@@ -606,12 +613,12 @@ void notFound() {
 namespace web {
 
 void begin() {
-  server.collectHeaders("Cookie", "X-Ringo");
+  server.collectHeaders("Cookie", "X-Ringo", "Accept-Language");
   server.on("/", HTTP_GET, [] {
     sendPage(net::pairing() ? kPortalPage : kPanelPage, "text/html; charset=utf-8");
   });
   server.on("/strings.js", HTTP_GET,
-            [] { sendPage(kStringsPl, "application/javascript; charset=utf-8"); });
+            [] { sendPage(strings(), "application/javascript; charset=utf-8"); });
   server.on("/style.css", HTTP_GET, [] { sendPage(kStyle, "text/css; charset=utf-8"); });
   server.on("/icon.svg", HTTP_GET, [] { sendPage(kIcon, "image/svg+xml"); });
 
