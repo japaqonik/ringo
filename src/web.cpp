@@ -471,7 +471,8 @@ void postFactoryReset() {
   calls::stop();
   endSessions();
   const bool numbersCleared = storage::clear();
-  if (!config::clear() || !numbersCleared) return fail(500, "storage_failed");
+  const bool logCleared = calls::clearLog();
+  if (!config::clear() || !numbersCleared || !logCleared) return fail(500, "storage_failed");
   ok();
   restartSoon();
 }

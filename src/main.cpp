@@ -17,6 +17,7 @@ void setup() {
   config::begin();
   output::begin();
   storage::begin();
+  calls::begin();
   button::begin();
   net::begin();
   web::begin();

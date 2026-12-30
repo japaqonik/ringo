@@ -1,6 +1,8 @@
 #include "calls.h"
 
+#include <ArduinoJson.h>
 #include <ESP8266WiFi.h>
+#include <LittleFS.h>
 #include <WiFiUdp.h>
 #include <sip_client.h>
 
@@ -17,6 +19,10 @@ constexpr int kMaxPacketsPerLoop = 20;
 constexpr uint32_t kDnsTimeoutMs = 3000;
 constexpr uint32_t kDnsRetryMs = 30000;
 constexpr size_t kMaxRecords = 20;
+constexpr char kLogPath[] = "/calls.json";
+constexpr char kLogTempPath[] = "/calls.tmp";
+// Lets the pulse start and the SIP reply leave first. Shorter than the delay before a restart.
+constexpr uint32_t kLogSaveDelayMs = 500;
 
 WiFiUDP udp;
 IPAddress server;
@@ -30,6 +36,24 @@ bool anyCaller = false;
 uint32_t anyCallerFrom = 0;
 uint32_t anyCallerMs = 0;
 std::deque<calls::Record> records;
+bool logChanged = false;
+uint32_t logChangedAt = 0;
+
+bool saveLog() {
+  JsonDocument doc;
+  JsonArray list = doc.to<JsonArray>();
+  for (const calls::Record& record : records) {
+    JsonObject item = list.add<JsonObject>();
+    item["time"] = record.time;
+    item["number"] = record.number;
+    item["result"] = record.result;
+  }
+  File file = LittleFS.open(kLogTempPath, "w");
+  if (!file) return false;
+  const bool ok = !doc.overflowed() && serializeJson(doc, file) == measureJson(doc);
+  file.close();
+  return ok && LittleFS.rename(kLogTempPath, kLogPath);
+}
 
 access::Decision decide(const std::string& number) {
   return access::decide(storage::entries(), number, net::today().c_str(),
@@ -145,7 +169,27 @@ void logStateChange() {
 
 namespace calls {
 
+void begin() {
+  File file = LittleFS.open(kLogPath, "r");
+  if (!file) return;
+  JsonDocument doc;
+  const bool ok = !deserializeJson(doc, file);
+  file.close();
+  if (!ok) {
+    Serial.println("[calls] log unreadable");
+    return;
+  }
+  for (JsonObject item : doc.as<JsonArray>()) {
+    if (records.size() >= kMaxRecords) break;
+    records.push_back({item["time"] | 0U, item["number"] | "", item["result"] | ""});
+  }
+}
+
 void loop() {
+  if (logChanged && millis() - logChangedAt > kLogSaveDelayMs) {
+    logChanged = false;
+    if (!saveLog()) Serial.println("[calls] log not saved");
+  }
   if (stopped || !net::online() || !configured()) {
     end();
     logStateChange();
@@ -222,6 +266,14 @@ void addRecord(const String& number, const char* result) {
   Serial.printf("[call] %s: %s\n", number.isEmpty() ? "(hidden)" : number.c_str(), result);
   if (records.size() >= kMaxRecords) records.pop_back();
   records.push_front({net::now(), number, result});
+  if (!logChanged) logChangedAt = millis();
+  logChanged = true;
+}
+
+bool clearLog() {
+  records.clear();
+  logChanged = false;
+  return !LittleFS.exists(kLogPath) || LittleFS.remove(kLogPath);
 }
 
 }  // namespace calls

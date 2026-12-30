@@ -29,7 +29,7 @@ anyCaller:'Dostęp dla wszystkich',anyCallerIntro:'Przez wybrany czas wyjście m
 anyCallerTime:'Czas trwania',anyCallerStart:'Włącz',anyCallerStop:'Wyłącz teraz',anyCallerLeft:'Włączony, pozostało min:',
 hours1:'1 godzina',hours3:'3 godziny',hours6:'6 godzin',hours12:'12 godzin',
 
-noCalls:'Nie było jeszcze połączeń.',callsIntro:'Ostatnie 20 połączeń od uruchomienia urządzenia.',
+noCalls:'Nie było jeszcze połączeń.',callsIntro:'Ostatnie 20 połączeń.',
 hiddenNumber:'Numer ukryty',panel:'Panel',addThis:'Dodaj ten numer',timeUnknown:'czas nieznany',
 results:{triggered:'uruchomiono wyjście',manual:'uruchomiono z panelu',locked:'pominięto, trwa blokada',
 cancelled:'rozłączono przed czasem',unknown:'numer spoza listy',hidden:'odrzucono',
@@ -62,7 +62,7 @@ reboot:'Uruchom ponownie',rebooting:'Urządzenie uruchamia się ponownie…',
 notBack:'Urządzenie nie odpowiada. Sprawdź jego zasilanie i Wi-Fi, potem odśwież stronę.',
 rebootNeeded:'Część zmian zadziała po ponownym uruchomieniu.',
 outputOff:'Wyjście jest wyłączone: nieprawidłowe ustawienia pinu.',
-factory:'Ustawienia fabryczne',factoryHint:'Usuwa wszystko, łącznie z numerami i Wi-Fi.',
+factory:'Ustawienia fabryczne',factoryHint:'Usuwa wszystko, łącznie z numerami, historią połączeń i Wi-Fi.',
 factoryAsk:'Na pewno usunąć wszystkie ustawienia i numery?',
 info:'Urządzenie',address:'Adres IP',signal:'Sygnał Wi-Fi',uptime:'Czas pracy (h)',memory:'Wolna pamięć (B)',
 

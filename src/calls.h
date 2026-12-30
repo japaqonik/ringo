@@ -12,6 +12,8 @@ struct Record {
   String result;  // English code, e.g. triggered, cancelled, unknown
 };
 
+// Loads the call log.
+void begin();
 void loop();
 // Applies changed SIP settings.
 void restart();
@@ -26,7 +28,9 @@ uint32_t anyCallerSecondsLeft();
 const char* state();
 String error();
 
+// The last calls, newest first. Kept in LittleFS.
 const std::deque<Record>& log();
 void addRecord(const String& number, const char* result);
+bool clearLog();
 
 }  // namespace calls

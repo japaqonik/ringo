@@ -33,7 +33,7 @@ A detailed plan in Polish is in `local/PLAN.md`. It is git-ignored, so searches 
 | Module | Responsibility |
 |---|---|
 | `lib/sip_core` | SIP parser and client: registration, incoming calls, caller number, ending calls |
-| `calls` | Connects SIP with `access` and `output`; UDP socket, call log, any-caller mode |
+| `calls` | Connects SIP with `access` and `output`; UDP socket, call log (last 20, in LittleFS), any-caller mode |
 | `access` | Number normalization, allowed list, expiry, decision |
 | `output` | GPIO pulse and lockout |
 | `config` | Runtime settings in LittleFS, serial console |
