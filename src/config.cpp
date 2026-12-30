@@ -18,7 +18,7 @@ constexpr Field kFields[] = {
     {"end_mode", Kind::Choice, "603", 0, 0, "603|480|486|answer"},
     {"device_name", Kind::Text, "Ringo", 0, 40, ""},
     {"pulse_ms", Kind::Number, "800", 200, 3000, ""},
-    {"lockout_ms", Kind::Number, "2500", 2000, 3000, ""},
+    {"lockout_ms", Kind::Number, "5000", 2000, 30000, ""},
     // Only pins that stay idle while the board boots.
     {"output_pin", Kind::Choice, "5", 0, 0, "5|4"},
     // Active level. Needs the external resistor to hold the opposite level.

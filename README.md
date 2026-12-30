@@ -79,7 +79,7 @@ Host tests run with `pio test -e native`.
 
 ### Repeated calls
 
-Some providers treat a declined call as failed and ring again a few seconds later over another route. To Ringo that is a new call, so one phone call can cause two pulses. If the call history shows two entries for one call, change how calls end in the panel. With the provider tested so far, `603` (the default) and `480` were repeated and `486` (busy) was not. A phone may then offer to call again.
+Some providers treat a declined call as failed and ring again a few seconds later over another route. To Ringo that is a new call, so for a few seconds after a pulse (5 by default, set in the panel) further calls are rejected at once and shown as skipped in the call history. If a repeated call still causes a second pulse, make that time longer or change how calls end. With the provider tested so far, `603` (the default) and `480` were repeated and `486` (busy) was not. A phone may then offer to call again.
 
 ## Safety
 

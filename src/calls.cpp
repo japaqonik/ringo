@@ -58,6 +58,11 @@ class CallHandler : public sip::Handler {
     }
     const access::Decision decision = decide(number);
     if (access::permits(decision)) {
+      // Some providers call again a few seconds after a rejection.
+      if (output::locked()) {
+        record(number, output::name(output::Result::Locked));
+        return false;
+      }
       Serial.printf("[sip] ringing: %s\n", number.c_str());
       return true;
     }

@@ -47,7 +47,7 @@ ringHint:'Od 1000 do 15000. Kto rozłączy się wcześniej, niczego nie uruchomi
 endMode:'Zakończenie połączenia',
 endModes:{603:'Odrzuć (603)',480:'Niedostępny (480)',486:'Zajęty (486)',answer:'Odbierz i rozłącz (dzwoniący może zapłacić)'},
 pulse:'Długość impulsu (ms)',pulseHint:'Od 200 do 3000.',
-lockout:'Blokada po impulsie (ms)',lockoutHint:'Od 2000 do 3000.',
+lockout:'Blokada po impulsie (ms)',lockoutHint:'Od 2000 do 30000. Przez ten czas po impulsie kolejne połączenia są od razu odrzucane.',
 pin:'Pin wyjścia',level:'Stan aktywny',levels:{high:'Wysoki (rezystor do GND)',low:'Niski (rezystor do 3,3 V)'},
 pinWarning:'Po zmianie pinu lub stanu aktywnego odłącz zasilanie i przełóż przewód oraz rezystor. Zmiana działa po restarcie.',
 trigger:'Wyzwól teraz',triggerAsk:'Uruchomić wyjście teraz? Upewnij się, że to bezpieczne.',triggered:'Wysłano impuls.',

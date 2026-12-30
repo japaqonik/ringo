@@ -43,9 +43,11 @@ void begin() {
 
 bool enabled() { return pin >= 0; }
 
+bool locked() { return pulsing || (triggered && millis() - lockedFrom < lockedFor); }
+
 Result trigger() {
   if (!enabled()) return Result::Disabled;
-  if (pulsing || (triggered && millis() - lockedFrom < lockedFor)) return Result::Locked;
+  if (locked()) return Result::Locked;
   const uint32_t length = config::getNumber("pulse_ms");
   triggered = true;
   lockedFrom = millis();

@@ -149,7 +149,7 @@ const char kPanelPage[] PROGMEM = R"HTML(<!doctype html><html lang="pl"><head><m
 <label><span data-t="ringTime"></span><input name="ring_ms" type="number" min="1000" max="15000" step="100" required><span class="soft" data-t="ringHint"></span></label>
 <label><span data-t="endMode"></span><select name="end_mode" data-o="endModes"></select></label>
 <label><span data-t="pulse"></span><input name="pulse_ms" type="number" min="200" max="3000" step="50" required><span class="soft" data-t="pulseHint"></span></label>
-<label><span data-t="lockout"></span><input name="lockout_ms" type="number" min="2000" max="3000" step="100" required><span class="soft" data-t="lockoutHint"></span></label>
+<label><span data-t="lockout"></span><input name="lockout_ms" type="number" min="2000" max="30000" step="100" required><span class="soft" data-t="lockoutHint"></span></label>
 <label><span data-t="pin"></span><select name="output_pin"><option value="5">D1 (GPIO5)</option><option value="4">D2 (GPIO4)</option></select></label>
 <label><span data-t="level"></span><select name="output_level" data-o="levels"></select></label>
 <p class="soft" data-t="pinWarning"></p><button data-t="save"></button></form>

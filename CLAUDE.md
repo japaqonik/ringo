@@ -53,7 +53,7 @@ A detailed plan in Polish is in `local/PLAN.md`. It is git-ignored, so searches 
 - Accept SIP requests only from the registered server's address. Anything else on the LAN could forge a call.
 - Pulse length (`pulse_ms`, default 800, 200-3000) and output pin (`output_pin`) are runtime settings, editable in the panel and validated on the device. The pin must be on the allowed list; changing it takes effect after a reboot and never causes a pulse.
 - Unknown and hidden numbers never trigger the output, except visible numbers in the time-limited any-caller mode.
-- Lock the output only 2-3 s after a pulse, not for the whole gate cycle.
+- After a pulse the output is locked for `lockout_ms` (default 5000, 2000-30000). Calls arriving in that time are rejected at once, without ringing. This stops the repeated calls some providers make, so keep it above 4 s.
 - A lost Wi-Fi network means retrying forever, never entering pairing mode.
 - Never log, display or export passwords. Never commit real phone numbers; use `+48600100200` style examples.
 - No compile-time credentials: no secrets header, `.env` or build flags. All settings go through `config` at runtime. Until the panel exists they are set over the serial console (`help`), and only the user types them.
@@ -68,11 +68,12 @@ All stages are implemented. Confirmed on hardware:
 - Calls from `tools/sip_test_server.py`: trigger, early hang-up, hidden and unknown numbers.
 - Calls from a mobile phone through a real VoIP provider, including opening the gate.
 
-Known provider behavior: after `603` or `480` it calls again within seconds over another route, with a new `Call-ID`, so one phone call gives two pulses. `486` is not repeated and is the setting in use. The default is still `603`.
+Known provider behavior: after `603` or `480` it calls again over another route, with a new `Call-ID`, about 3.5 s after the rejection. The lockout ignores that second call. `486` is not repeated.
 
 Not confirmed yet:
 
 1. Reliable operation of the remote at its final location. Short pulses did not always move the gate from the first location.
 2. Router restart, long run, calls after many idle hours.
+3. The lockout rejecting the provider's second call after `480`.
 
 Do not claim something works on hardware unless the user has confirmed it.
