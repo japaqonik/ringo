@@ -32,7 +32,8 @@ hours1:'1 godzina',hours3:'3 godziny',hours6:'6 godzin',hours12:'12 godzin',
 
 noCalls:'Nie było jeszcze połączeń.',callsIntro:'Ostatnie 20 połączeń.',
 hiddenNumber:'Numer ukryty',panel:'Panel',addThis:'Dodaj ten numer',timeUnknown:'czas nieznany',
-results:{triggered:'uruchomiono wyjście',manual:'uruchomiono z panelu',locked:'pominięto, trwa blokada',
+results:{triggered:'uruchomiono wyjście',any_caller:'uruchomiono wyjście, numer spoza listy, włączony dostęp dla wszystkich',
+any_caller_expired:'uruchomiono wyjście, numer stracił ważność, włączony dostęp dla wszystkich',manual:'uruchomiono z panelu',locked:'pominięto, trwa blokada',
 cancelled:'rozłączono przed czasem',unknown:'numer spoza listy',hidden:'odrzucono',
 expired:'numer stracił ważność',output_disabled:'wyjście wyłączone',setup_required:'brak hasła administratora'},
 

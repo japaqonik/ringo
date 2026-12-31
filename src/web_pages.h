@@ -243,7 +243,7 @@ async function calls(){const list=await api('calls',undefined,true);if(!list)ret
  $('callList').replaceChildren(...list.map(c=>{const l=el('li'),t=el('div');
   t.append(el('div',c.name||c.number||(c.result=='manual'?T.panel:T.hiddenNumber)));if(c.name)t.append(el('div',c.number,'soft'));
   t.append(el('div',(c.time?new Date(c.time*1000).toLocaleString(T.locale):T.timeUnknown)+', '+(T.results[c.result]||c.result),'soft'));
-  l.append(t);if(c.result=='unknown'&&c.name===undefined)l.append(button(T.addThis,()=>editNumber(c)));return l}))}
+  l.append(t);if((c.result=='unknown'||c.result=='any_caller')&&c.name===undefined)l.append(button(T.addThis,()=>editNumber(c)));return l}))}
 
 async function settings(){const s=await api('settings');if(!s)return;$('language').value=s.language;
  all('.settings [name]').forEach(i=>{if(i.name=='sip_pass'){i.value='';i.placeholder=s.sip_pass_set?T.sipPassSet:T.sipPassEmpty}else i.value=s[i.name]})}

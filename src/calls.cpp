@@ -97,8 +97,15 @@ class CallHandler : public sip::Handler {
   void ringElapsed(const std::string& number) override {
     // Decide again: the entry may have been removed while ringing.
     const access::Decision decision = decide(number);
-    record(number, access::permits(decision) ? output::name(output::trigger())
-                                             : access::name(decision));
+    if (!access::permits(decision)) return record(number, access::name(decision));
+    const output::Result result = output::trigger();
+    if (decision == access::Decision::AnyCaller && result == output::Result::Triggered) {
+      // Tell apart the calls that only the any-caller mode let through.
+      const bool expired = access::decide(storage::entries(), number, net::today().c_str(),
+                                          false) == access::Decision::Expired;
+      return record(number, expired ? "any_caller_expired" : "any_caller");
+    }
+    record(number, output::name(result));
   }
 
   void cancelled(const std::string& number) override { record(number, "cancelled"); }

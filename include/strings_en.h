@@ -32,7 +32,8 @@ hours1:'1 hour',hours3:'3 hours',hours6:'6 hours',hours12:'12 hours',
 
 noCalls:'No calls yet.',callsIntro:'The last 20 calls.',
 hiddenNumber:'Hidden number',panel:'Panel',addThis:'Add this number',timeUnknown:'time unknown',
-results:{triggered:'output triggered',manual:'triggered from the panel',locked:'skipped, output locked',
+results:{triggered:'output triggered',any_caller:'output triggered, not on the list, access for everyone was on',
+any_caller_expired:'output triggered, number expired, access for everyone was on',manual:'triggered from the panel',locked:'skipped, output locked',
 cancelled:'hung up too early',unknown:'not on the list',hidden:'rejected',
 expired:'number expired',output_disabled:'output disabled',setup_required:'no admin password'},
 
