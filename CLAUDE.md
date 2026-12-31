@@ -67,6 +67,7 @@ All stages are implemented. Confirmed on hardware:
 - Reboot and power loss cause no pulse.
 - Calls from `tools/sip_test_server.py`: trigger, early hang-up, hidden and unknown numbers.
 - Calls from a mobile phone through a real VoIP provider, including opening the gate.
+- The lockout rejecting the provider's second call after `480`, call history kept after a restart, switching the panel language.
 
 Known provider behavior: after `603` or `480` it calls again over another route, with a new `Call-ID`, about 3.5 s after the rejection. The lockout ignores that second call. `486` is not repeated.
 
@@ -74,6 +75,5 @@ Not confirmed yet:
 
 1. Reliable operation of the remote at its final location. Short pulses did not always move the gate from the first location.
 2. Router restart, long run, calls after many idle hours.
-3. The lockout rejecting the provider's second call after `480`.
 
 Do not claim something works on hardware unless the user has confirmed it.
